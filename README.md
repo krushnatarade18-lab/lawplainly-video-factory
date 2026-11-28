@@ -27,7 +27,9 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 - Audio polish: voice, music and SFX feed through a master dynamics compressor with restrained headroom; per-scene gain and fade automation remain editable. Music beds can continue across scenes when the same music asset is linked.
 - Visual transitions: explicit Fade In and Fade Out cues fade to/from black; Dissolve / Crossfade cues blend the previous scene's final frame into the next scene for a short cross-dissolve.
 - Caption motion: the active spoken-caption word is highlighted progressively across each scene, while caption size, position and emphasis remain editable.
-- Per-scene camera motion: choose slow push-in, pull-out, left/right pan, vertical drift, subtle handheld or static framing. Motion is applied during export to linked visuals and editorial graphic scenes; the preset is editable per scene and included in AI edit-plan JSON.
+- Per-scene camera motion: choose slow push-in, pull-out, left/right pan, vertical drift, subtle handheld or static framing.
+- Animated editorial overlays: choose lower thirds, key-figure/stat cards, chapter title cards or key-quote cards per scene. Label and text are editable and included in AI edit-plan JSON; verify all factual text before export.
+ Motion is applied during export to linked visuals and editorial graphic scenes; the preset is editable per scene and included in AI edit-plan JSON.
 
 - SFX timing: each scene has an editable SFX start offset (0–3 seconds). Linked audio assets tagged with the `sfx` role begin at that offset; this does not synthesize new sound effects.
 
