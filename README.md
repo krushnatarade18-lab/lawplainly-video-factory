@@ -36,3 +36,10 @@ This is an early local editing alpha, not a full nonlinear editor. The ChatGPT h
 3. **Timeline and edit metadata foundation:** multi-lane timeline, zoom, per-scene audio mix/fades and caption styling controls.
 4. Improve the local render pipeline with robust MP4 transcoding, precise clip trimming, dedicated voice/music/SFX routing and export presets.
 5. Optional integrations only where genuinely free and user-configured. No paid API is required. A direct OpenAI API integration is separate from a ChatGPT subscription and must not be represented as included free API usage.
+
+
+## Latest editing improvements
+- Scene inspector now exposes transition direction and legal source / fact-check notes.
+- The local renderer applies restrained fade/dissolve-style dark transitions when specified in a scene's transition field.
+- Audio assets can be labeled as voiceover, background music, or SFX; scene mix controls are applied according to that role.
+- These are local browser rendering improvements, not a cloud AI model or a replacement for a full nonlinear editor. Browser codec support determines whether MP4 is available; WebM is used only when MP4 recording is unsupported.
