@@ -25,6 +25,8 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 - Export captions as SRT.
 - Local browser rendering with selectable 540p mobile-safe (960×540), 720p balanced (1280×720), or 1080p Full HD (1920×1080) output; 540p uses a lower frame rate and bitrate to reduce device load. Documentary motion graphics for finance, timelines, maps, documents and courthouse-style illustrations, title/caption overlays and progress bar.
 - Audio polish: voice, music and SFX feed through a master dynamics compressor with restrained headroom; per-scene gain and fade automation remain editable. Music beds can continue across scenes when the same music asset is linked.
+- Voice-aware music ducking: when a scene has a linked voiceover track, background music is smoothly reduced to the per-scene configurable under-voice level (default 45% of the selected music level), then restored in scenes without voiceover. The music baseline and ducking amount remain separately editable.
+
 - Visual transitions: explicit Fade In and Fade Out cues fade to/from black; Dissolve / Crossfade cues blend the previous scene's final frame into the next scene for a short cross-dissolve.
 - Caption motion: the active spoken-caption word is highlighted progressively across each scene, while caption size, position and emphasis remain editable.
 - Per-scene camera motion: choose slow push-in, pull-out, left/right pan, vertical drift, subtle handheld or static framing.
