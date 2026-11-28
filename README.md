@@ -29,6 +29,7 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 
 - Visual transitions: explicit Fade In and Fade Out cues fade to/from black; Dissolve / Crossfade cues blend the previous scene's final frame into the next scene for a short cross-dissolve.
 - Caption motion: the active spoken-caption word is highlighted progressively across each scene, while caption size, position and emphasis remain editable.
+- Clip speed: set linked video playback to 0.5×, 0.75×, normal, 1.25×, 1.5× or 2× for each scene. This affects video footage only; narration and music remain at their original playback speed.
 - Per-scene camera motion: choose slow push-in, pull-out, left/right pan, vertical drift, subtle handheld or static framing.
 - Animated editorial overlays: choose lower thirds, key-figure/stat cards, chapter title cards or key-quote cards per scene. Label and text are editable and included in AI edit-plan JSON; verify all factual text before export.
  Motion is applied during export to linked visuals and editorial graphic scenes; the preset is editable per scene and included in AI edit-plan JSON.
