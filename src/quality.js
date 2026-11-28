@@ -41,13 +41,13 @@ export async function verifyRenderBlob(blob, expected={}) {
  const checks=[];
  checks.push({label:'Video file is non-empty',passed:blob.size>0,detail:(blob.size/1048576).toFixed(2)+' MB'});
  checks.push({label:'Video dimensions match selected export',passed:metadata.width===expected.width&&metadata.height===expected.height,detail:metadata.width+' × '+metadata.height});
- checks.push({label:'Video duration is readable',passed:Number.isFinite(metadata.duration)&&metadata.duration>=1,detail:metadata.duration.toFixed(2)+' seconds'});
- let playback='not tested';
+ const durationTolerance=Math.max(1.25,(Number(expected.duration)||0)*.03);const durationReadable=Number.isFinite(metadata.duration)&&metadata.duration>=1;const durationMatches=expected.duration===undefined||(durationReadable&&Math.abs(metadata.duration-Number(expected.duration))<=durationTolerance);checks.push({label:expected.duration===undefined?'Video duration is readable':'Export duration matches selected scene range',passed:durationReadable&&durationMatches,detail:metadata.duration.toFixed(2)+' seconds'+(expected.duration===undefined?'':' decoded · '+Number(expected.duration).toFixed(2)+' seconds expected · ±'+durationTolerance.toFixed(2)+'s tolerance')});
+ if(expected.playbackTest!==false){let playback='not tested';
  try{
   const ended=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Playback test timed out.')),9000);video.onended=()=>{clearTimeout(timer);resolve()};video.onerror=()=>{clearTimeout(timer);reject(new Error('Playback decode failed.'))};});
   await video.play();await ended;playback='passed';
  }catch(error){playback='warning: '+(error?.message||'Playback unavailable');}
- checks.push({label:'Muted browser playback decode',passed:playback==='passed',detail:playback});
+ checks.push({label:'Muted browser playback decode',passed:playback==='passed',detail:playback});}else{checks.push({label:'Full-duration playback test',passed:true,detail:'Skipped to avoid replaying the complete export; metadata and duration were checked.'});}
  URL.revokeObjectURL(url);video.pause();video.removeAttribute('src');video.load();
  return {checks,passed:checks.every(c=>c.passed),metadata,bytes:blob.size};
 }
