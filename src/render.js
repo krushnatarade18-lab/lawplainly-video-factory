@@ -74,10 +74,10 @@ function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
  const style=String(scene.overlayStyle||'none'),text=String(scene.overlayText||'').trim(),label=String(scene.overlayLabel||'LAWPLAINLY EXPLAINS').trim();
  if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote'].includes(style))return;
  const t=clamp(progress/.18,0,1),ease=1-Math.pow(1-t,3),accent='#e0b46c',white='#f5f7fb',muted='#c1ccda';
- const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):String(scene.visual||'DOCUMENTARY EXPLAINER'));
+ const extracted=(String(scene.narration||'').match(/\$[\d,]+(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?\b/)||[])[0];const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):style==='stat-card'?(extracted||String(scene.visual||'KEY FACT')):String(scene.visual||'DOCUMENTARY EXPLAINER'));
  ctx.save();ctx.globalAlpha=.97;ctx.textBaseline='middle';
  if(style==='lower-third'){
-  const x=64*scale-(1-ease)*w*.24,y=h*.57,pw=w*.53,ph=h*.17;
+  const x=64*scale-(1-ease)*w*.24,y=h*.49,pw=w*.53,ph=h*.16;
   ctx.fillStyle='rgba(5,12,22,.88)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,6*scale,ph);
   ctx.font='600 '+(13*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,56),x+22*scale,y+30*scale,pw-42*scale);
   ctx.font='700 '+(27*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(headline.slice(0,76),x+22*scale,y+ph-34*scale,pw-42*scale);
