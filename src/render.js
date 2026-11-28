@@ -9,9 +9,9 @@ function drawCover(ctx,source,w,h,zoom=1){
  const scale=Math.max(w/sw,h/sh)*zoom,cw=w/scale,ch=h/scale,sx=(sw-cw)/2,sy=(sh-ch)/2;
  ctx.drawImage(source,sx,sy,cw,ch,0,0,w,h);
 }
-function drawCaption(ctx,text,position,size,emphasis,w,h){
+function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1){
  if(!text)return;
- const font=size==='small'?30:size==='medium'?38:48;
+ const font=(size==='small'?30:size==='medium'?38:48)*scale;
  ctx.save();ctx.font='700 '+font+'px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  const words=String(text).split(/\s+/);const lines=[];let line='';
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>w*.82&&line){lines.push(line);line=word}else line=test}
@@ -24,18 +24,18 @@ function drawCaption(ctx,text,position,size,emphasis,w,h){
  if(emphasis==='full-line'){ctx.strokeStyle='rgba(245,183,76,.9)';ctx.lineWidth=3;ctx.strokeRect((w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad)}
  ctx.restore();
 }
-export async function renderProject({scenes,assets,onProgress=()=>{}}){
+export async function renderProject({scenes,assets,title='LawPlainly Documentary',quality='1080p',onProgress=()=>{}}){
  if(!scenes?.length)throw new Error('Add at least one scene before rendering.');
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('This browser does not support local video recording. Try an updated Chrome browser.');
  const mimeCandidates=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
  const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t));
  if(!mimeType)throw new Error('No supported MP4 or WebM recording format was found in this browser.');
- const width=1280,height=720,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const width=quality==='720p'?1280:1920,height=quality==='720p'?720:1080,scale=width/1280,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const ctx=canvas.getContext('2d',{alpha:false});const videoStream=canvas.captureStream(30);
  const AudioCtx=window.AudioContext||window.webkitAudioContext;let audioCtx=null,audioDest=null;
  if(AudioCtx){audioCtx=new AudioCtx();audioDest=audioCtx.createMediaStreamDestination();await audioCtx.resume()}
  const stream=new MediaStream([...videoStream.getVideoTracks(),...(audioDest?.stream.getAudioTracks()||[])]);
- const chunks=[];const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5000000,audioBitsPerSecond:192000});
+ const chunks=[];const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:quality==='720p'?6500000:12000000,audioBitsPerSecond:192000});
  const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Recording failed. Check available device memory and try a shorter project.'));recorder.onstop=()=>resolve(new Blob(chunks,{type:mimeType}))});
  const assetMap=new Map((assets||[]).map(a=>[a.id,a]));let elapsed=0;const total=scenes.reduce((n,s)=>n+Math.max(1,Number(s.duration)||1),0);
  const stopMedia=[];
@@ -57,10 +57,10 @@ export async function renderProject({scenes,assets,onProgress=()=>{}}){
     if(visual){try{if(visual.tagName==='VIDEO'&&visual.readyState>=2)drawCover(ctx,visual,width,height,zoom);else if(visual.tagName==='IMG')drawCover(ctx,visual,width,height,zoom)}catch{}}
     ctx.fillStyle='rgba(3,7,14,.42)';ctx.fillRect(0,0,width,height);
     const fadeIn=transitionText.includes('fade')||transitionText.includes('dissolve')||i===0;const fadeOut=transitionText.includes('fade')||transitionText.includes('dissolve');const fadeAlpha=fadeIn&&local<fadeSeconds/duration?1-Math.max(0,local)/(fadeSeconds/duration):fadeOut&&local>1-fadeSeconds/duration?(local-(1-fadeSeconds/duration))/(fadeSeconds/duration):0;if(fadeAlpha>0){ctx.fillStyle='rgba(0,0,0,'+clamp(fadeAlpha,0,1)+')';ctx.fillRect(0,0,width,height)}
-    ctx.fillStyle='#dcae65';ctx.font='600 18px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64,68);
-    ctx.fillStyle='#fff';ctx.font='700 34px Arial';ctx.textAlign='left';const heading=String(scene.visual||'DOCUMENTARY SCENE').toUpperCase();ctx.fillText(heading.slice(0,54),64,height*.72, width-128);
-    drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height);
-    ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='16px Arial';ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64,height-34);
+    ctx.fillStyle='#dcae65';ctx.font='600 '+(18*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64*scale,68*scale);
+    ctx.fillStyle='#fff';ctx.font='700 '+(34*scale)+'px Arial';ctx.textAlign='left';const heading=String(scene.visual||'DOCUMENTARY SCENE').toUpperCase();ctx.fillText(heading.slice(0,54),64*scale,height*.72, width-128*scale);
+    drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height,scale);
+    ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=(16*scale)+'px Arial';ctx.fillText(String(title||'LAWPLAINLY').slice(0,72),64*scale,height-66*scale,width-128*scale);ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64*scale,height-34*scale);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(64*scale,height-18*scale,width-128*scale,4*scale);ctx.fillStyle='#dcae65';ctx.fillRect(64*scale,height-18*scale,(width-128*scale)*((elapsed+(performance.now()-started)/1000)/total),4*scale);
     await sleep(33);
     onProgress(Math.min(99,Math.round((elapsed+(performance.now()-started)/1000)/total*100)));
    }
