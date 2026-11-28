@@ -1,5 +1,3 @@
-import { createEspeak } from '@spelling-creator/spellophone';
-
 export const DEMO_SCRIPT = `Imagine opening your mailbox and finding a letter that could change your finances.
 The headline may sound alarming, but the details matter much more.
 Before reacting, identify the government agency behind the announcement.
@@ -77,16 +75,10 @@ export function createDemoProject(){
  return {isDemo:true,project:'LawPlainly — Self-contained 61-second Demo',script:DEMO_SCRIPT,style:'Original American legal documentary demo; dark navy and graphite visuals, restrained gold highlights, continuous local synthetic narration, subtle ambient score, readable captions and 2–3 second visual changes.',scenes,assets};
 }
 export async function ensureDemoMedia(scenes){
- const projectDuration=(scenes||[]).reduce((n,s)=>n+Math.max(1,Number(s.duration)||1),0)||61;
- const rate=22050;
- const engine=await createEspeak();
- engine.setVoice('en-us');
- const text=(scenes||[]).map(s=>String(s.narration||'')).join(' ');
- const spoken=engine.synthesize(text);
- const voiceSamples=fitSamples(spoken.samples,rate,projectDuration);
- const voice=pcmToWav(voiceSamples,rate);
- const music=pcmToWav(makeMusic(rate,projectDuration),rate);
+ const base=import.meta.env?.BASE_URL||'/';
+ const load=async name=>{const response=await fetch(base+'demo-assets/'+name);if(!response.ok)throw new Error('Built-in demo media missing: '+name);return response.blob()};
+ const [voice,music]=await Promise.all([load('voice.wav'),load('music.wav')]);
  for(let i=0;i<(scenes||[]).length;i++)demoBlobs.set('demo-visual-'+(i+1),visualSvg(scenes[i],i));
  demoBlobs.set('demo-voice',voice);demoBlobs.set('demo-music',music);
- return {voiceDuration:projectDuration,musicDuration:projectDuration,assetCount:demoBlobs.size};
+ return {voiceDuration:61,musicDuration:61,assetCount:demoBlobs.size};
 }
