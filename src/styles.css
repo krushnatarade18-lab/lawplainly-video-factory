@@ -20,3 +20,5 @@
 .ai-import-panel textarea{width:100%;min-height:190px;resize:vertical;background:#080e18;border:1px solid #2a374a;border-radius:9px;color:#e9eef7;padding:13px;font:12px/1.55 ui-monospace,SFMono-Regular,monospace}
 .ai-import-panel>small{color:#9ba9bc;line-height:1.5}
 @media(max-width:760px){.generate-row{align-items:stretch;flex-direction:column}.generate-actions{justify-content:flex-start}.generate-actions .btn{flex:1}}
+
+.preflight-list{margin:10px 0 14px;padding-left:20px;color:#d8c6a5;font-size:11px;line-height:1.9}.preflight-list li{padding:2px 0}.ai-import-panel>p{font-size:11px;line-height:1.7;color:#aab7c9}
