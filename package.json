@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
-    "test:e2e": "node tests/render.e2e.js"
+    "test:e2e": "node tests/render.e2e.js",
+    "predev": "node scripts/generate-demo-media.mjs",
+    "prebuild": "node scripts/generate-demo-media.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
