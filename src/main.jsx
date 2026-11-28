@@ -44,7 +44,7 @@ function App(){
  const active=scenes[selected]||scenes[0];
  const approved=scenes.filter(s=>s.status==='approved').length;
  const progress=Math.round(approved/Math.max(1,scenes.length)*100);
- useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify({project,script,style,scenes,assets}));}catch{setNotice('Browser storage is full. Export a project backup to keep your work.');}},[project,script,style,scenes]);
+ useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify({project,script,style,scenes,assets}));}catch{setNotice('Browser storage is full. Export a project backup to keep your work.');}},[project,script,style,scenes,assets]);
  const recalc=list=>{let cursor=0;return list.map((s,i)=>{const next={...s,id:i+1,start:cursor};cursor+=Number(next.duration)||1;return next;});};
  const update=(key,value)=>setScenes(old=>{const changed=old.map((s,i)=>i===selected?{...s,[key]:value}:s);return key==='duration'?recalc(changed):changed;});
  const generate=()=>{const next=buildScenes(script);setScenes(next);setSelected(0);setNotice('New scene plan generated. Your previous scene edits were replaced — export a backup first if needed.');};
