@@ -28,9 +28,10 @@ const visualFor = (text, i) => {
  return [['DOCUMENTARY B-ROLL','Slow lateral camera move; purposeful visual detail','Stock / generated B-roll'],['EDITORIAL MOTION GRAPHIC','Kinetic typography; emphasize one key phrase','2D motion graphic'],['CONTEXTUAL SCENE','Wide-to-medium sequence; natural camera movement','Authentic B-roll']][i%3];
 };
 function buildScenes(script) {
- const chunks=script.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);
+ const sentences=script.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);const chunks=[];
+ for(const sentence of sentences){const words=sentence.split(/\s+/);let index=0;while(index<words.length){const remaining=words.length-index;let size=Math.min(8,remaining);if(remaining-size>0&&remaining-size<4)size=Math.ceil(remaining/2);chunks.push(words.slice(index,index+size).join(' '));index+=size;}}
  let cursor=0;
- return chunks.map((line,i)=>{const words=line.split(/\s+/).length;const duration=Math.max(4,Math.round(words/2.45));const v=visualFor(line,i);const scene={id:i+1,start:cursor,duration,narration:line,visual:v[0],direction:v[1],asset:v[2],caption:line.length>92?line.slice(0,89)+'…':line,audio:'Narration + subtle score',sfx:i%3===0?'Soft cinematic transition':'None',fadeIn:0.5,fadeOut:0.5,voiceGain:100,musicGain:18,sfxGain:35,captionSize:'large',captionPosition:'bottom',captionEmphasis:'key-words',status:'needs-review'};cursor+=duration;return scene;});
+ return chunks.map((line,i)=>{const words=line.split(/\s+/).length;const duration=Math.max(2,Math.round(words/2.45));const v=visualFor(line,i);const scene={id:i+1,start:cursor,duration,narration:line,visual:v[0],direction:v[1],asset:v[2],caption:line.length>92?line.slice(0,89)+'…':line,audio:'Narration + subtle score',sfx:i%3===0?'Soft cinematic transition':'None',transition:i===0?'Fade in':'Cut',fadeIn:0.5,fadeOut:0.5,voiceGain:100,musicGain:18,sfxGain:35,captionSize:'large',captionPosition:'bottom',captionEmphasis:'key-words',status:'needs-review'};cursor+=duration;return scene;});
 }
 const fmt=s=>{const m=Math.floor(s/60),sec=Math.round(s%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')};
 const srtTime=s=>{const ms=Math.round((s%1)*1000),whole=Math.floor(s),h=Math.floor(whole/3600),m=Math.floor((whole%3600)/60),sec=whole%60;return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0')};
