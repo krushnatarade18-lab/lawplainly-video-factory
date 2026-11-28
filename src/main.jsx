@@ -44,7 +44,7 @@ function App(){
  const progress=Math.round(approved/Math.max(1,scenes.length)*100);
  useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify({project,script,style,scenes}));}catch{setNotice('Browser storage is full. Export a project backup to keep your work.');}},[project,script,style,scenes]);
  const recalc=list=>{let cursor=0;return list.map((s,i)=>{const next={...s,id:i+1,start:cursor};cursor+=Number(next.duration)||1;return next;});};
- const update=(key,value)=>setScenes(old=>old.map((s,i)=>i===selected?{...s,[key]:value}:s));
+ const update=(key,value)=>setScenes(old=>{const changed=old.map((s,i)=>i===selected?{...s,[key]:value}:s);return key==='duration'?recalc(changed):changed;});
  const generate=()=>{const next=buildScenes(script);setScenes(next);setSelected(0);setNotice('New scene plan generated. Your previous scene edits were replaced — export a backup first if needed.');};
  const download=(name,data,type)=>{const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
  const exportPlan=()=>{download('lawplainly-project.json',JSON.stringify({format:'lawplainly-project-v1',project,createdAt:new Date().toISOString(),style,script,scenes},null,2),'application/json');setNotice('Full project backup exported.');};
