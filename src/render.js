@@ -103,7 +103,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
    if(visual?.tagName==='VIDEO'){visual.pause();visual.removeAttribute('src');visual.load()}
    if(visualUrl)URL.revokeObjectURL(visualUrl);elapsed+=duration;onProgress(Math.round(elapsed/total*100));
   }
-  recorder.stop();const blob=await done;onProgress(100);return {blob,extension:mimeType.includes('mp4')?'mp4':'webm',mimeType};
+  const finalFade=Math.max(0,Math.min(3,Number(scenes[scenes.length-1]?.fadeOut)||0));persistentMusic.forEach(n=>{try{n.gain.gain.setTargetAtTime(0,audioCtx.currentTime,Math.max(.05,finalFade/3))}catch{}});await sleep(finalFade*1000+100);recorder.stop();const blob=await done;onProgress(100);return {blob,extension:mimeType.includes('mp4')?'mp4':'webm',mimeType};
  }catch(error){if(recorder.state!=='inactive')recorder.stop();await done.catch(()=>{});throw error}
  finally{persistentMusic.forEach(n=>{try{n.gain.gain.setTargetAtTime(0,audioCtx.currentTime,.12);n.el.pause();n.el.removeAttribute('src');n.el.load();URL.revokeObjectURL(n.url)}catch{}});stream.getTracks().forEach(t=>t.stop());if(audioCtx)await audioCtx.close().catch(()=>{})}
 }
