@@ -13,7 +13,7 @@ export function inspectProject({script='',scenes=[],assets=[],totalDuration}={})
  if(linked.some(a=>!a.rights||a.rights==='unverified'))warnings.push('Some linked media usage rights are unverified.');
  if(scenes.some(s=>!String(s.sourceNotes||'').trim()))warnings.push('Some scenes are missing official-source or fact-check notes.');
  if(!linked.some(a=>a.kind==='video'||a.kind==='image'))warnings.push('No linked visual media: the export will use editorial graphic placeholders.');
- if(!linked.some(a=>a.kind==='audio'&&(a.role||'music')==='voice'))warnings.push('No voiceover audio is linked. Narration text is not converted to speech by this renderer.');
+ const linkedAudio=linked.filter(a=>a.kind==='audio');if(!linkedAudio.some((a,i)=>(a.role||(i===0?'voice':'music'))==='voice'))warnings.push('No voiceover audio is linked. Narration text is not converted into speech by this renderer.');
  if(scenes.some(s=>String(s.caption||s.narration||'').length>58))warnings.push('Some captions may be too long for comfortable mobile reading.');
  if(scenes.some(s=>['lower-third','stat-card','chapter-card','key-quote'].includes(s.overlayStyle)&&!String(s.overlayText||'').trim()&&s.overlayStyle!=='stat-card'))warnings.push('An editorial overlay has no custom text; check that its fallback text is appropriate.');
  if(scenes.some(s=>Number(s.musicDuck)<0||Number(s.musicDuck)>100))errors.push('Music-under-voice ducking must be between 0% and 100%.');
