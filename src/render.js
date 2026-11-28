@@ -69,6 +69,44 @@ function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1,progress=1){
  if(emphasis==='full-line'){ctx.strokeStyle='rgba(245,183,76,.9)';ctx.lineWidth=3;ctx.strokeRect((w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad)}
  ctx.restore();
 }
+
+function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
+ const style=String(scene.overlayStyle||'none'),text=String(scene.overlayText||'').trim(),label=String(scene.overlayLabel||'LAWPLAINLY EXPLAINS').trim();
+ if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote'].includes(style))return;
+ const t=clamp(progress/.18,0,1),ease=1-Math.pow(1-t,3),accent='#e0b46c',white='#f5f7fb',muted='#c1ccda';
+ const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):String(scene.visual||'DOCUMENTARY EXPLAINER'));
+ ctx.save();ctx.globalAlpha=.97;ctx.textBaseline='middle';
+ if(style==='lower-third'){
+  const x=64*scale-(1-ease)*w*.24,y=h*.57,pw=w*.53,ph=h*.17;
+  ctx.fillStyle='rgba(5,12,22,.88)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,6*scale,ph);
+  ctx.font='600 '+(13*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,56),x+22*scale,y+30*scale,pw-42*scale);
+  ctx.font='700 '+(27*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(headline.slice(0,76),x+22*scale,y+ph-34*scale,pw-42*scale);
+ }else if(style==='stat-card'){
+  const x=w*.67+(1-ease)*w*.12,y=h*.19,pw=w*.27,ph=h*.26;
+  const figure=headline||((String(scene.narration||'').match(/\$[\d,]+(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?\b/)||[])[0]||'KEY FACT');
+  ctx.fillStyle='rgba(5,12,22,.9)';ctx.fillRect(x,y,pw,ph);ctx.strokeStyle='rgba(224,180,108,.75)';ctx.lineWidth=2*scale;ctx.strokeRect(x,y,pw,ph);
+  ctx.font='600 '+(12*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,38),x+18*scale,y+27*scale,pw-34*scale);
+  ctx.font='700 '+(36*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(figure.slice(0,22),x+18*scale,y+ph*.62,pw-34*scale);
+  ctx.font='400 '+(11*scale)+'px Arial';ctx.fillStyle=muted;ctx.fillText('VERIFY AGAINST OFFICIAL SOURCE',x+18*scale,y+ph-18*scale,pw-34*scale);
+ }else if(style==='chapter-card'){
+  const x=w*.09-(1-ease)*w*.1,y=h*.27,pw=w*.62,ph=h*.24;
+  ctx.fillStyle='rgba(5,12,22,.84)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,7*scale,ph);
+  ctx.font='600 '+(15*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,48),x+26*scale,y+43*scale,pw-48*scale);
+  ctx.font='700 '+(42*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(headline.slice(0,52),x+26*scale,y+ph-55*scale,pw-48*scale);
+ }else if(style==='key-quote'){
+  const x=w*.13,y=h*.22,pw=w*.68,ph=h*.36;
+  ctx.fillStyle='rgba(5,12,22,.86)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,7*scale,ph);
+  ctx.font='700 '+(27*scale)+'px Arial';ctx.fillStyle=white;
+  const words=headline.split(/\s+/),lines=[];let line='';
+  for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>pw-52*scale&&line){lines.push(line);line=word}else line=next}
+  if(line)lines.push(line);
+  const shown=lines.slice(0,4),lineH=34*scale,startY=y+(ph-shown.length*lineH)/2+lineH/2;
+  shown.forEach((ln,i)=>ctx.fillText(ln,x+28*scale,startY+i*lineH,pw-54*scale));
+  ctx.font='600 '+(12*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,48),x+28*scale,y+ph-18*scale,pw-54*scale);
+ }
+ ctx.restore();
+}
+
 export async function renderProject({scenes,assets,title='LawPlainly Documentary',quality='1080p',onProgress=()=>{}}){
  if(!scenes?.length)throw new Error('Add at least one scene before rendering.');
  const restricted=(assets||[]).filter(a=>a.rights==='restricted'&&(scenes||[]).some(s=>(s.assetIds||[]).includes(a.id)));
@@ -107,6 +145,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     const fadeInAlpha=wantsFadeIn&&local<fadeSeconds/duration?1-Math.max(0,local)/(fadeSeconds/duration):0;const fadeOutAlpha=wantsFadeOut&&local>1-fadeSeconds/duration?(local-(1-fadeSeconds/duration))/(fadeSeconds/duration):0;const fadeAlpha=Math.max(fadeInAlpha,fadeOutAlpha);if(fadeAlpha>0){ctx.fillStyle='rgba(0,0,0,'+clamp(fadeAlpha,0,1)+')';ctx.fillRect(0,0,width,height)}
     ctx.fillStyle='#dcae65';ctx.font='600 '+(18*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64*scale,68*scale);
     ctx.fillStyle='#fff';ctx.font='700 '+(34*scale)+'px Arial';ctx.textAlign='left';const heading=String(scene.visual||'DOCUMENTARY SCENE').toUpperCase();ctx.fillText(heading.slice(0,54),64*scale,height*.72, width-128*scale);
+    drawSceneOverlay(ctx,scene,local,width,height,scale);
     drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height,scale,local);
     ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=(16*scale)+'px Arial';ctx.fillText(String(title||'LAWPLAINLY').slice(0,72),64*scale,height-66*scale,width-128*scale);ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64*scale,height-34*scale);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(64*scale,height-18*scale,width-128*scale,4*scale);ctx.fillStyle='#dcae65';ctx.fillRect(64*scale,height-18*scale,(width-128*scale)*((elapsed+(performance.now()-started)/1000)/total),4*scale);
     if(crossDissolve&&previousFrame&&local<fadeSeconds/duration){ctx.save();ctx.globalAlpha=1-clamp(local/(fadeSeconds/duration),0,1);ctx.drawImage(previousFrame,0,0,width,height);ctx.restore()}
