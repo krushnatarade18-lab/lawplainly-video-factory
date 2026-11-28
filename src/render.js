@@ -49,7 +49,8 @@ export async function renderProject({scenes,assets,onProgress=()=>{}}){
    const audioAssets=linked.filter(a=>a.kind==='audio'&&a.rights!=='restricted');const audioNodes=[];
    for(let j=0;j<audioAssets.length;j++){const blob=await readBlob(audioAssets[j].id);if(!blob||!audioCtx)continue;const url=URL.createObjectURL(blob),el=new Audio();el.src=url;el.preload='auto';const source=audioCtx.createMediaElementSource(el),gain=audioCtx.createGain();const role=audioAssets[j].role|| (j===0?'voice':'music');const base=(role==='voice'?(scene.voiceGain??100):role==='sfx'?(scene.sfxGain??35):(scene.musicGain??18))/100;gain.gain.setValueAtTime(0,audioCtx.currentTime);gain.gain.linearRampToValueAtTime(clamp(base,0,1.5),audioCtx.currentTime+Math.max(.05,Number(scene.fadeIn)||.05));source.connect(gain);gain.connect(audioDest);audioNodes.push({el,gain,url,base,role});}
    audioNodes.forEach(n=>n.el.play().catch(()=>{}));
-   if(visual?.tagName==='VIDEO'){try{visual.currentTime=0;await visual.play()}catch{}}\n   const started=performance.now(),durationMs=duration*1000;const transitionText=String(scene.transition||'').toLowerCase();const fadeSeconds=Math.min(0.8,duration/3);
+   if(visual?.tagName==='VIDEO'){try{visual.currentTime=0;await visual.play()}catch{}}
+   const started=performance.now(),durationMs=duration*1000;const transitionText=String(scene.transition||'').toLowerCase();const fadeSeconds=Math.min(0.8,duration/3);
    while(performance.now()-started<durationMs){
     const local=(performance.now()-started)/durationMs,zoom=1+local*.035;
     const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,'#101c31');grad.addColorStop(1,'#070a11');ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
