@@ -64,8 +64,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     await sleep(33);
     onProgress(Math.min(99,Math.round((elapsed+(performance.now()-started)/1000)/total*100)));
    }
-   const fade=Math.max(0,Math.min(Number(scene.fadeOut)||0,duration));audioNodes.forEach(n=>{try{n.gain.gain.cancelScheduledValues(audioCtx.currentTime);n.gain.gain.setValueAtTime(n.gain.gain.value,audioCtx.currentTime);n.gain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+fade);n.el.pause();URL.revokeObjectURL(n.url)}catch{}});
-   audioNodes.forEach(n=>{try{n.el.removeAttribute('src');n.el.load()}catch{}});
+   const fade=Math.max(0,Math.min(Number(scene.fadeOut)||0,duration));audioNodes.forEach(n=>{try{n.gain.gain.cancelScheduledValues(audioCtx.currentTime);n.gain.gain.setValueAtTime(n.gain.gain.value,audioCtx.currentTime);n.gain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+fade);setTimeout(()=>{try{n.el.pause();n.el.removeAttribute('src');n.el.load();URL.revokeObjectURL(n.url)}catch{}},fade*1000+80)}catch{}});
    if(visual?.tagName==='VIDEO'){visual.pause();visual.removeAttribute('src');visual.load()}
    if(visualUrl)URL.revokeObjectURL(visualUrl);elapsed+=duration;onProgress(Math.round(elapsed/total*100));
   }
