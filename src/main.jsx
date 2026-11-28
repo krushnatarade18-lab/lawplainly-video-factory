@@ -26,9 +26,9 @@ const visualFor = (text, i) => {
  return [['DOCUMENTARY B-ROLL','Slow lateral camera move; purposeful visual detail','Stock / generated B-roll'],['EDITORIAL MOTION GRAPHIC','Kinetic typography; emphasize one key phrase','2D motion graphic'],['CONTEXTUAL SCENE','Wide-to-medium sequence; natural camera movement','Authentic B-roll']][i%3];
 };
 function buildScenes(script) {
- const chunks=script.split(/(?<=[.!?])\\s+/).map(s=>s.trim()).filter(Boolean);
+ const chunks=script.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);
  let cursor=0;
- return chunks.map((line,i)=>{const words=line.split(/\\s+/).length;const duration=Math.max(4,Math.round(words/2.45));const v=visualFor(line,i);const scene={id:i+1,start:cursor,duration,narration:line,visual:v[0],direction:v[1],asset:v[2],caption:line.length>92?line.slice(0,89)+'…':line,audio:'Narration + subtle score',sfx:i%3===0?'Soft cinematic transition':'None',status:'needs-review'};cursor+=duration;return scene;});
+ return chunks.map((line,i)=>{const words=line.split(/\s+/).length;const duration=Math.max(4,Math.round(words/2.45));const v=visualFor(line,i);const scene={id:i+1,start:cursor,duration,narration:line,visual:v[0],direction:v[1],asset:v[2],caption:line.length>92?line.slice(0,89)+'…':line,audio:'Narration + subtle score',sfx:i%3===0?'Soft cinematic transition':'None',status:'needs-review'};cursor+=duration;return scene;});
 }
 const fmt=s=>{const m=Math.floor(s/60),sec=Math.round(s%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')};
 const srtTime=s=>{const ms=Math.round((s%1)*1000),whole=Math.floor(s),h=Math.floor(whole/3600),m=Math.floor((whole%3600)/60),sec=whole%60;return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0')};
@@ -38,7 +38,7 @@ function App(){
  const [script,setScript]=useState(loaded.script),[style,setStyle]=useState(loaded.style),[scenes,setScenes]=useState(loaded.scenes),[selected,setSelected]=useState(0),[tab,setTab]=useState('storyboard'),[project,setProject]=useState(loaded.project),[notice,setNotice]=useState('Workspace ready — your project is saved in this browser.'),[query,setQuery]=useState('');
  const importRef=useRef(null);
  const total=scenes.reduce((a,s)=>Math.max(a,s.start+s.duration),0);
- const words=script.trim()?script.trim().split(/\\s+/).length:0;
+ const words=script.trim()?script.trim().split(/\s+/).length:0;
  const active=scenes[selected]||scenes[0];
  const approved=scenes.filter(s=>s.status==='approved').length;
  const progress=Math.round(approved/Math.max(1,scenes.length)*100);
@@ -48,7 +48,7 @@ function App(){
  const generate=()=>{const next=buildScenes(script);setScenes(next);setSelected(0);setNotice('New scene plan generated. Your previous scene edits were replaced — export a backup first if needed.');};
  const download=(name,data,type)=>{const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
  const exportPlan=()=>{download('lawplainly-project.json',JSON.stringify({format:'lawplainly-project-v1',project,createdAt:new Date().toISOString(),style,script,scenes},null,2),'application/json');setNotice('Full project backup exported.');};
- const exportSrt=()=>{let cursor=0;const srt=scenes.map((s,i)=>{const start=srtTime(cursor);cursor+=Number(s.duration)||1;const end=srtTime(cursor);return (i+1)+'\\n'+start+' --> '+end+'\\n'+(s.caption||s.narration)+'\\n';}).join('\\n');download('lawplainly-captions.srt',srt,'text/plain');setNotice('Caption subtitle file exported (.srt).');};
+ const exportSrt=()=>{let cursor=0;const srt=scenes.map((s,i)=>{const start=srtTime(cursor);cursor+=Number(s.duration)||1;const end=srtTime(cursor);return (i+1)+'\n'+start+' --> '+end+'\n'+(s.caption||s.narration)+'\n';}).join('\n');download('lawplainly-captions.srt',srt,'text/plain');setNotice('Caption subtitle file exported (.srt).');};
  const importProject=e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const p=JSON.parse(reader.result);if(!Array.isArray(p.scenes)||typeof p.script!=='string')throw Error('Invalid project file');setProject(p.project||'Imported project');setScript(p.script);setStyle(p.style||'');setScenes(recalc(p.scenes));setSelected(0);setNotice('Project imported successfully.');}catch{setNotice('Could not import this file. Choose a LawPlainly project JSON backup.');}};reader.readAsText(file);e.target.value='';};
  const addScene=()=>{const next=[...scenes,{id:scenes.length+1,start:total,duration:6,narration:'New narration segment',visual:'CUSTOM VISUAL',direction:'Describe the shot, camera movement and visual purpose.',asset:'Add verified asset / source',caption:'New caption',audio:'Narration + subtle score',sfx:'None',status:'needs-review'}];setScenes(recalc(next));setSelected(next.length-1);};
  const removeScene=()=>{if(scenes.length<=1)return;const next=recalc(scenes.filter((_,i)=>i!==selected));setScenes(next);setSelected(Math.max(0,selected-1));};
