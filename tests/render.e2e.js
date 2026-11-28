@@ -10,12 +10,12 @@ try{
  if(!ready)throw new Error('Vite preview did not start.');
  browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
- const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
+ const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')pageErrors.push(msg.text())});
  await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
- await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},{timeout:90000});
+ try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:90000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
  const run=page.locator('.render-range .qa-button');
  await run.click();
- await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ai-import-panel')).some(el=>el.innerText.includes('RENDER TEST REPORT')),{timeout:240000});
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ai-import-panel')).some(el=>el.innerText.includes('RENDER TEST REPORT')),null,{timeout:240000});
  const reportPanel=page.locator('.ai-import-panel').filter({hasText:'RENDER TEST REPORT'}).first();
  const report=await reportPanel.innerText();
  if(!report.includes('PASS'))throw new Error('Render test report contains no PASS result: '+report);
