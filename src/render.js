@@ -89,7 +89,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     const local=(performance.now()-started)/durationMs,zoom=1+local*.035;if(visual?.tagName==='VIDEO'&&Number(scene.sourceOut)>Number(scene.sourceIn||0)&&visual.currentTime>=Number(scene.sourceOut))visual.pause();
     const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,'#101c31');grad.addColorStop(1,'#070a11');ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);
     if(visual){try{if(visual.tagName==='VIDEO'&&visual.readyState>=2)drawCover(ctx,visual,width,height,zoom);else if(visual.tagName==='IMG')drawCover(ctx,visual,width,height,zoom)}catch{}}
-    drawEditorialGraphic(ctx,scene,local,width,height,scale);
+    if(!visual)drawEditorialGraphic(ctx,scene,local,width,height,scale);
     ctx.fillStyle='rgba(3,7,14,.42)';ctx.fillRect(0,0,width,height);
     const fadeIn=transitionText.includes('fade')||transitionText.includes('dissolve')||i===0;const fadeOut=transitionText.includes('fade')||transitionText.includes('dissolve');const fadeAlpha=fadeIn&&local<fadeSeconds/duration?1-Math.max(0,local)/(fadeSeconds/duration):fadeOut&&local>1-fadeSeconds/duration?(local-(1-fadeSeconds/duration))/(fadeSeconds/duration):0;if(fadeAlpha>0){ctx.fillStyle='rgba(0,0,0,'+clamp(fadeAlpha,0,1)+')';ctx.fillRect(0,0,width,height)}
     ctx.fillStyle='#dcae65';ctx.font='600 '+(18*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64*scale,68*scale);
