@@ -26,6 +26,9 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 - Local browser rendering with selectable 540p mobile-safe (960×540), 720p balanced (1280×720), or 1080p Full HD (1920×1080) output; 540p uses a lower frame rate and bitrate to reduce device load. Documentary motion graphics for finance, timelines, maps, documents and courthouse-style illustrations, title/caption overlays and progress bar.
 - Audio polish: voice, music and SFX feed through a master dynamics compressor with restrained headroom; per-scene gain and fade automation remain editable. Music beds can continue across scenes when the same music asset is linked.
 - Visual transitions: explicit Fade In and Fade Out cues fade to/from black; Dissolve / Crossfade cues blend the previous scene's final frame into the next scene for a short cross-dissolve.
+- Caption motion: the active spoken-caption word is highlighted progressively across each scene, while caption size, position and emphasis remain editable.
+- SFX timing: each scene has an editable SFX start offset (0–3 seconds). Linked audio assets tagged with the `sfx` role begin at that offset; this does not synthesize new sound effects.
+
 - Scene-range / segmented export: choose FROM and TO scene numbers, render only that section, and download each segment separately; use Whole project to restore full-range export. This reduces peak duration and memory pressure but does not stitch segments together automatically.
 - Render progress and browser capability checks; MP4 is selected when the browser supports it, otherwise the app exports WebM without mislabeling the file.
 - Rendered video review player before download, so the user can inspect the export first.
