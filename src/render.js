@@ -65,11 +65,11 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
  const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t));
  if(!mimeType)throw new Error('No supported MP4 or WebM recording format was found in this browser.');
  const width=quality==='720p'?1280:1920,height=quality==='720p'?720:1080,scale=width/1280,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext('2d',{alpha:false});const videoStream=canvas.captureStream(30);
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Could not initialize the video canvas. Try closing other browser tabs and render again.');const videoStream=canvas.captureStream(30);
  const AudioCtx=window.AudioContext||window.webkitAudioContext;let audioCtx=null,audioDest=null;
  if(AudioCtx){audioCtx=new AudioCtx();audioDest=audioCtx.createMediaStreamDestination();await audioCtx.resume()}
  const stream=new MediaStream([...videoStream.getVideoTracks(),...(audioDest?.stream.getAudioTracks()||[])]);
- const chunks=[];const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:quality==='720p'?6500000:12000000,audioBitsPerSecond:192000});
+ const chunks=[];const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:quality==='720p'?5000000:8000000,audioBitsPerSecond:192000});
  const done=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Recording failed. Check available device memory and try a shorter project.'));recorder.onstop=()=>resolve(new Blob(chunks,{type:mimeType}))});
  const assetMap=new Map((assets||[]).map(a=>[a.id,a]));let elapsed=0;const total=scenes.reduce((n,s)=>n+Math.max(1,Number(s.duration)||1),0);
  const stopMedia=[];const persistentMusic=new Map();
