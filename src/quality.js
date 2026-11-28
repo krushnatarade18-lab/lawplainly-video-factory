@@ -44,9 +44,8 @@ export async function verifyRenderBlob(blob, expected={}) {
  checks.push({label:'Video duration is readable',passed:Number.isFinite(metadata.duration)&&metadata.duration>=1,detail:metadata.duration.toFixed(2)+' seconds'});
  let playback='not tested';
  try{
-  await video.play();
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Playback test timed out.')),9000);video.onended=()=>{clearTimeout(timer);resolve()};video.onerror=()=>{clearTimeout(timer);reject(new Error('Playback decode failed.'))};});
-  playback='passed';
+  const ended=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Playback test timed out.')),9000);video.onended=()=>{clearTimeout(timer);resolve()};video.onerror=()=>{clearTimeout(timer);reject(new Error('Playback decode failed.'))};});
+  await video.play();await ended;playback='passed';
  }catch(error){playback='warning: '+(error?.message||'Playback unavailable');}
  checks.push({label:'Muted browser playback decode',passed:playback==='passed',detail:playback});
  URL.revokeObjectURL(url);video.pause();video.removeAttribute('src');video.load();
