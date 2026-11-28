@@ -31,6 +31,7 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 - Local keyword-based media auto-matching to suggest image/video assets for scenes (not AI understanding; every match needs review).
 - Direct search links for free-footage discovery on Pexels and Pixabay; downloads and license checks remain manual.
 - Pre-publish checklist for missing visual media, unverified/restricted rights, missing source notes, unapproved scenes and missing voiceover audio.
+- Export safety gate: rendering is blocked when any scene-linked media asset is explicitly marked DO NOT PUBLISH; the UI and renderer both enforce this check.
 - Responsive dark documentary-style interface.
 
 ## Important limitations
