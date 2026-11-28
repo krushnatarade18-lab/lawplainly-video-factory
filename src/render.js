@@ -60,6 +60,8 @@ function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1){
 }
 export async function renderProject({scenes,assets,title='LawPlainly Documentary',quality='1080p',onProgress=()=>{}}){
  if(!scenes?.length)throw new Error('Add at least one scene before rendering.');
+ const restricted=(assets||[]).filter(a=>a.rights==='restricted'&&(scenes||[]).some(s=>(s.assetIds||[]).includes(a.id)));
+ if(restricted.length)throw new Error('Export blocked: a linked asset is marked DO NOT PUBLISH. Remove it from the scene or replace it before rendering.');
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('This browser does not support local video recording. Try an updated Chrome browser.');
  const mimeCandidates=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
  const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t));
