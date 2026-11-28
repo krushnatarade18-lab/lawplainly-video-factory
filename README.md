@@ -21,14 +21,16 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 - Media metadata is included in JSON project backups; the actual media bytes remain in the browser and may need to be reselected on another device.
 - Import/export project JSON backups.
 - Export captions as SRT.
+- Local browser rendering of linked scene media, title/caption overlays and linked audio into a downloadable recording.
+- Render progress and browser capability checks; MP4 is selected when the browser supports it, otherwise the app exports WebM without mislabeling the file.
 - Responsive dark documentary-style interface.
 
 ## Important limitations
-This is a functional planning alpha, not a finished video editor. It does not search stock footage, generate AI video, perform waveform-based frame-accurate trimming, apply actual audio processing, or render MP4. The audio and caption settings are edit instructions/metadata until the rendering engine is implemented. Local media files are stored in this browser only; project JSON contains metadata, not embedded media. Browser storage can be cleared by device/browser settings, so keep original media files separately. Scene suggestions are heuristic and do not verify legal facts. Independently verify all claims and source documents. Never present illustrative footage as authentic evidence.
+This is an early local editing alpha, not a full nonlinear editor. Rendering is browser-native: it composes linked scene images/videos with title and caption overlays and mixes linked audio files using the per-scene gain/fade controls. It does not create AI footage, search stock libraries, provide waveform editing or frame-accurate trim handles, or automatically generate a narration voice track from the script. Only media explicitly linked to scenes is included. MP4 recording is used only when the current browser advertises MP4 support; otherwise the export is WebM. The app never renames WebM as MP4. Browser/device memory and codec support vary, especially on phones; long 15–20 minute projects may need to be rendered in shorter sections. Keep the tab open during rendering. Always preview the exported file and verify audio, timing, captions, source accuracy and usage rights before publishing. Local media files are stored in this browser only; project JSON contains metadata, not embedded media. Browser storage can be cleared by device/browser settings, so keep original media files separately. Scene suggestions are heuristic and do not verify legal facts. Independently verify all claims and source documents. Never present illustrative footage as authentic evidence.
 
 ## Roadmap
 1. **Project planning foundation:** script, style guide, scene plan, editable metadata, local persistence and portable project files.
 2. **Media library foundation:** local media bin, file metadata, source/rights notes and scene linking.
 3. **Timeline and edit metadata foundation:** multi-lane timeline, zoom, per-scene audio mix/fades and caption styling controls.
-4. Local FFmpeg render pipeline and MP4 export with quality presets.
-5. Optional integrations only where genuinely free and user-configured. No paid API is required for the current alpha.
+4. Improve the local render pipeline with robust MP4 transcoding, precise clip trimming, dedicated voice/music/SFX routing and export presets.
+5. Optional integrations only where genuinely free and user-configured. No paid API is required.
