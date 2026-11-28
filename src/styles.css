@@ -13,3 +13,10 @@
 @media(max-width:680px){.timeline-tools{min-width:650px}.timeline-scroll{overflow-x:auto}.timeline-canvas{min-width:650px}.field-row{grid-template-columns:1fr 1fr}}
 
 .render-progress{margin:0 0 18px;padding:14px 16px;border:1px solid #34435a;border-radius:12px;background:#101a2a;color:#dce6f5}.render-progress>div{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em}.render-progress>i{display:block;height:7px;margin:10px 0 7px;border-radius:8px;background:#263449;overflow:hidden}.render-progress>i>span{display:block;height:100%;background:linear-gradient(90deg,#d5a45e,#f3d18e);transition:width .2s}.render-progress small{color:#9baac0;font-size:11px}.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* ChatGPT-assisted edit handoff */
+.generate-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.ai-import-panel{margin:14px 0 22px;padding:18px;border:1px solid rgba(220,174,101,.28);border-radius:14px;background:rgba(18,27,43,.72);display:flex;flex-direction:column;gap:12px}
+.ai-import-panel textarea{width:100%;min-height:190px;resize:vertical;background:#080e18;border:1px solid #2a374a;border-radius:9px;color:#e9eef7;padding:13px;font:12px/1.55 ui-monospace,SFMono-Regular,monospace}
+.ai-import-panel>small{color:#9ba9bc;line-height:1.5}
+@media(max-width:760px){.generate-row{align-items:stretch;flex-direction:column}.generate-actions{justify-content:flex-start}.generate-actions .btn{flex:1}}
