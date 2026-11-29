@@ -9,12 +9,12 @@ function audio(samples,sampleRate=24000){
 
 test('voice timeline joins local neural audio chunks with measured sentence pauses',()=>{
  const messages=[
-  {type:'audio',data:{audio:audio([.1,.2,.3,.4]),words:['Hello ','there.'],wtimes:[0,80],wdurations:[70,70],visemes:['aa','E'],vtimes:[0,80],vdurations:[70,70]}},
-  {type:'audio',data:{audio:audio([.5,.6,.7,.8]),words:['Welcome ','back.'],wtimes:[0,80],wdurations:[70,70],visemes:['O','PP'],vtimes:[0,80],vdurations:[70,70]}}
+  {type:'audio',data:{audio:audio(new Array(4800).fill(.1)),words:['Hello ','there.'],wtimes:[0,80],wdurations:[70,70],visemes:['aa','E'],vtimes:[0,80],vdurations:[70,70]}},
+  {type:'audio',data:{audio:audio(new Array(4800).fill(.5)),words:['Welcome ','back.'],wtimes:[0,80],wdurations:[70,70],visemes:['O','PP'],vtimes:[0,80],vdurations:[70,70]}}
  ];
  const result=buildVoiceTimeline(messages,[{narration:'Hello there.'},{narration:'Welcome back.'}],.1);
  assert.equal(result.sampleRate,24000);
- assert.equal(result.samples.length,8+2400);
+ assert.equal(result.samples.length,4800+4800+2400);
  assert.equal(result.scenes.length,2);
  assert.equal(result.scenes[0].audioSourceIn,0);
  assert.ok(result.scenes[1].audioSourceIn>=.1);
