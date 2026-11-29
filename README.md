@@ -126,3 +126,8 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 ## U.S. jurisdiction locator (schematic)
 - The editor can add an animated jurisdiction panel with editable jurisdiction/state name, federal/state label, court or agency, and manually positioned marker.
 - The graphic intentionally uses an approximate contiguous-U.S. silhouette with no state boundaries. It is labeled schematic and not to scale; marker coordinates are editorial placement only, not geocoding. Verify the actual court, agency, and jurisdiction from primary sources before publishing.
+
+
+## Animated legal timeline / court-event timeline
+- Scene overlays now include an animated horizontal legal timeline for up to five editor-entered events. Enter one `date|event` pair per line and a short title; markers and labels reveal in the order entered as the scene plays.
+- Useful for Supreme Court case histories, agency announcements, publication dates, filing milestones and effective dates. The renderer does not sort, authenticate or verify chronology, dates, deadlines or legal effects. Keep events in the correct order and verify every entry against primary sources before publishing.
