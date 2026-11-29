@@ -21,7 +21,7 @@ export async function generateLocalNeuralVoice(text,scenes,onProgress=()=>{}){
    voiceURL:'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices',
    defaultVoice:'am_michael',
    defaultLanguage:'en-us',
-   defaultSpeed:.92,
+   defaultSpeed:.95,
    defaultAudioEncoding:'wav',
    splitSentences:true,
    splitLength:420
@@ -33,15 +33,17 @@ export async function generateLocalNeuralVoice(text,scenes,onProgress=()=>{}){
     onProgress(total>0?Math.min(.75,loaded/total*.75):.1);
    },reject)).then(resolve,reject);
   });
-  await engine.setup({voice:'am_michael',language:'en-us',speed:.92,audioEncoding:'wav'});
+  await engine.setup({voice:'am_michael',language:'en-us',speed:.95,audioEncoding:'wav'});
   onProgress(.78);
-  const messages=await engine.synthesize({input:String(text).trim()});
+  let messages=await engine.synthesize({input:String(text).trim()});
   const failure=messages.find(item=>item.type==='error');
   if(failure)throw new Error(failure.data?.error||'Local neural speech synthesis failed.');
-  onProgress(.94);
-  const result=buildVoiceTimeline(messages,scenes,.16);
+  onProgress(.88);
+  let result=buildVoiceTimeline(messages,scenes,.16);
+  const wpm=result.duration>0?result.wordCount/result.duration*60:0;
+  if(wpm>150||wpm<130){const adjustedSpeed=Math.max(.72,Math.min(1.25,.95*(140/Math.max(1,wpm))));await engine.setup({speed:adjustedSpeed});messages=await engine.synthesize({input:String(text).trim()});const retryError=messages.find(item=>item.type==='error');if(retryError)throw new Error(retryError.data?.error||'Voice pace adjustment failed.');result=buildVoiceTimeline(messages,scenes,.16)}
   onProgress(1);
-  return {...result,voice:'am_michael',engine:'Kokoro 82M · local browser inference'};
+  return {...result,voice:'am_michael',engine:'Kokoro 82M · local browser inference',speakingRateWpm:result.duration>0?result.wordCount/result.duration*60:0};
  }finally{
   try{engine?.clear()}catch{}
   try{engine?.ww?.terminate()}catch{}
