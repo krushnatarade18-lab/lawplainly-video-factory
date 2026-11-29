@@ -16,7 +16,7 @@ try{
  try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:90000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
  const readyNotice=await page.locator('.notice').innerText();
  if(!readyNotice.includes('Kokoro neural narration'))throw new Error('Demo did not initialize the local Kokoro neural voice: '+readyNotice);
- const paceMatch=readyNotice.match(/(\\d+) WPM/);
+ const paceMatch=readyNotice.match(/(\d+) WPM/);
  if(!paceMatch||Number(paceMatch[1])<130||Number(paceMatch[1])>150)throw new Error('Neural narration pace is outside the requested 130–150 WPM range: '+readyNotice);
  const durationLabel=await page.locator('.render-range > span').innerText();
  const clock=durationLabel.split('·')[0].trim().split(':').map(Number);
@@ -40,7 +40,11 @@ try{
  });
  if(rms<0.0001)throw new Error('Decoded exported video audio was silent (RMS '+rms+').');
  if(pageErrors.length)throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
- process.stdout.write(JSON.stringify({result:'PASS',durationSeconds:Number(duration.toFixed(2)),decodedAudioRms:Number(rms.toFixed(5)),report},null,2)+'\n');
+ const sample=await video.evaluate(async v=>{const blob=await fetch(v.src).then(r=>r.blob());const base64=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(blob)});return {base64,type:blob.type}});
+ await mkdir('artifacts',{recursive:true});
+ const extension=sample.type.includes('mp4')?'mp4':'webm';
+ await writeFile('artifacts/lawplainly-kokoro-neural-demo.'+extension,Buffer.from(sample.base64,'base64'));
+ process.stdout.write(JSON.stringify({result:'PASS',durationSeconds:Number(duration.toFixed(2)),expectedDurationSeconds:expectedDuration,speakingRateWpm:Number(paceMatch[1]),decodedAudioRms:Number(rms.toFixed(5)),sampleArtifact:'artifacts/lawplainly-kokoro-neural-demo.'+extension,report},null,2)+'\n');
 }finally{
  if(browser)await browser.close();
  server.kill('SIGTERM');
