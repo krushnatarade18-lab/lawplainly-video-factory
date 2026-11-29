@@ -30,6 +30,7 @@ function shortCaption(text){
 export function applyLocalAutoEdit(scenes=[],style=''){
  const styleText=clean(style).toLowerCase();
  const documentary=/documentary|legaleagle|legal eagle|cinematic|professional/.test(styleText);
+ const referenceLook=/emerald|forest.green|2\.5d|reference.inspired|green grid/.test(styleText);
  return scenes.map((scene,index)=>{
   const narration=clean(scene.narration);
   const rule=pickRule(narration,index);
@@ -41,7 +42,8 @@ export function applyLocalAutoEdit(scenes=[],style=''){
   return {
    ...scene,
    visual:rule.visual,
-   direction,
+   visualTreatment:referenceLook?'emerald-2.5d':'navy-editorial',
+   direction:referenceLook?direction+' Use a deep emerald technical-grid stage, layered paper/photo cutouts, dimensional drop shadows, gentle 2.5D parallax and kinetic type with restrained warm-yellow keyword highlights. Keep all factual documents authentic; label any designed prop as illustrative.':direction,
    motion,
    overlayStyle:rule.overlay,
    overlayLabel:isSource?'PRIMARY SOURCE · VERIFY URL':'LAWPLAINLY EXPLAINS',
@@ -62,7 +64,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    asset:rule.asset,
    visualPrompt:rule.direction,
    suggestedKeywords:terms,
-   editEngine:'local-director-v1',
+   editEngine:referenceLook?'local-director-emerald-2.5d-v1':'local-director-v1',
    editReason:'Matched narration to '+rule.visual.toLowerCase()+' using the built-in local editorial rules.',
    sourceNotes:clean(scene.sourceNotes)||'SOURCE CHECK REQUIRED: add the official source URL and verify the exact claim. The local editor does not invent or fetch sources.',
    status:scene.status||'needs-review'
