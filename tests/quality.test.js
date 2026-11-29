@@ -40,3 +40,12 @@ test('overlong mobile captions produce a preflight warning',()=>{
  const report=inspectProject({...valid,scenes:[{...valid.scenes[0],caption:'word '.repeat(24)}]});
  assert.match(report.warnings.join(' '),/exceed 110 characters/);
 });
+
+test('non-finite audio gain and trim values block export',()=>{
+ const gain=inspectProject({...valid,scenes:[{...valid.scenes[0],musicGain:'NaN'}]});
+ assert.equal(gain.passed,false);
+ assert.match(gain.errors.join(' '),/gain must be finite/);
+ const trim=inspectProject({...valid,scenes:[{...valid.scenes[0],audioSourceOut:'Infinity'}]});
+ assert.equal(trim.passed,false);
+ assert.match(trim.errors.join(' '),/finite non-negative numbers/);
+});
