@@ -25,3 +25,18 @@ test('built-in sample is a complete 26-scene 61-second project with no preflight
  assert.ok(demo.assets.some(asset=>asset.role==='voice'));
  assert.ok(demo.assets.some(asset=>asset.role==='music'));
 });
+
+test('audio gain above supported range blocks export',()=>{
+ const report=inspectProject({...valid,scenes:[{...valid.scenes[0],voiceGain:180}]});
+ assert.equal(report.passed,false);
+ assert.match(report.errors.join(' '),/gain must be between 0% and 150%/);
+});
+test('negative audio trim points block export',()=>{
+ const report=inspectProject({...valid,scenes:[{...valid.scenes[0],audioSourceIn:-1}]});
+ assert.equal(report.passed,false);
+ assert.match(report.errors.join(' '),/Audio clip IN\/OUT points cannot be negative/);
+});
+test('overlong mobile captions produce a preflight warning',()=>{
+ const report=inspectProject({...valid,scenes:[{...valid.scenes[0],caption:'word '.repeat(24)}]});
+ assert.match(report.warnings.join(' '),/exceed 110 characters/);
+});
