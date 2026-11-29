@@ -5,7 +5,7 @@
 **Research date:** November 29, 2026  
 **Target audience:** US consumers  
 **Voice:** Calm, confident American male narration  
-**Estimated script length:** 1736 words (final runtime depends on narration pace)
+**Estimated script length:** 1,736 words; approximately 10 minutes at about 174 words per minute. A slower delivery will run longer.
 
 ## Cold open
 
