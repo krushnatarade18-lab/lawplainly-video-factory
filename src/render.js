@@ -322,6 +322,20 @@ function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
  ctx.restore();
 }
 
+function drawCinematicLighting(ctx,w,h,t,scale=1){
+ ctx.save();
+ const warm=ctx.createRadialGradient(w*.22,h*.16,0,w*.22,h*.16,w*.72);
+ warm.addColorStop(0,'rgba(255,205,145,.105)');warm.addColorStop(.42,'rgba(255,190,125,.035)');warm.addColorStop(1,'rgba(255,190,125,0)');
+ ctx.globalCompositeOperation='screen';ctx.fillStyle=warm;ctx.fillRect(0,0,w,h);
+ const cool=ctx.createRadialGradient(w*.88,h*.34,0,w*.88,h*.34,w*.58);
+ cool.addColorStop(0,'rgba(105,151,190,.075)');cool.addColorStop(1,'rgba(105,151,190,0)');ctx.fillStyle=cool;ctx.fillRect(0,0,w,h);
+ ctx.globalCompositeOperation='source-over';
+ const vignette=ctx.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.22,w*.5,h*.45,Math.max(w,h)*.76);
+ vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(.72,'rgba(0,0,0,.09)');vignette.addColorStop(1,'rgba(0,0,0,.34)');
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+ ctx.restore();
+}
+
 export async function renderProject({scenes,assets,title='LawPlainly Documentary',quality='1080p',onProgress=()=>{}}){
  if(!scenes?.length)throw new Error('Add at least one scene before rendering.');
  const restricted=(assets||[]).filter(a=>a.rights==='restricted'&&(scenes||[]).some(s=>(s.assetIds||[]).includes(a.id)));
@@ -363,7 +377,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     const referenceLook=scene.visualTreatment==='emerald-2.5d';if(referenceLook)drawReferenceBackdrop(ctx,width,height,local,scale,parallax);else{const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,'#101c31');grad.addColorStop(1,'#070a11');ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);ctx.save();ctx.globalAlpha=.12*parallax.depth;const glow=ctx.createRadialGradient(width*(.22+parallax.backgroundX/width),height*(.28+parallax.backgroundY/height),0,width*.22,height*.28,width*.48);glow.addColorStop(0,'#52718e');glow.addColorStop(1,'rgba(16,28,49,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);ctx.restore();}
     if(visual){try{if(visual.tagName==='VIDEO'&&visual.readyState>=2)drawCover(ctx,visual,width,height,motion.zoom,motion.x,motion.y);else if(visual.tagName==='IMG')drawCover(ctx,visual,width,height,motion.zoom,motion.x,motion.y)}catch{}}
     if(referenceLook){ctx.save();ctx.translate(width/2,height/2);ctx.scale(motion.zoom,motion.zoom);ctx.translate(-width/2+motion.x*width*.04+parallax.foregroundX,-height/2+motion.y*height*.04+parallax.foregroundY);ctx.scale(parallax.foregroundScale,parallax.foregroundScale);drawReferenceGraphic(ctx,scene,local,width,height,scale);ctx.restore();}else if(!visual){ctx.save();ctx.translate(width/2,height/2);ctx.scale(motion.zoom,motion.zoom);ctx.translate(-width/2+motion.x*width*.04+parallax.foregroundX,-height/2+motion.y*height*.04+parallax.foregroundY);ctx.scale(parallax.foregroundScale,parallax.foregroundScale);drawEditorialGraphic(ctx,scene,local,width,height,scale);ctx.restore();}
-    if(!referenceLook){ctx.fillStyle='rgba(3,7,14,.42)';ctx.fillRect(0,0,width,height);}
+    if(!referenceLook){ctx.fillStyle='rgba(3,7,14,.42)';ctx.fillRect(0,0,width,height);}drawCinematicLighting(ctx,width,height,local,scale);
     const fadeInAlpha=wantsFadeIn&&local<fadeSeconds/duration?1-Math.max(0,local)/(fadeSeconds/duration):0;const fadeOutAlpha=wantsFadeOut&&local>1-fadeSeconds/duration?(local-(1-fadeSeconds/duration))/(fadeSeconds/duration):0;const fadeAlpha=Math.max(fadeInAlpha,fadeOutAlpha);if(fadeAlpha>0){ctx.fillStyle='rgba(0,0,0,'+clamp(fadeAlpha,0,1)+')';ctx.fillRect(0,0,width,height)}
     ctx.fillStyle=referenceLook?'#e9c84b':'#dcae65';ctx.font='600 '+(18*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64*scale,68*scale);
     ctx.fillStyle='#fff';ctx.font='700 '+(34*scale)+'px Arial';ctx.textAlign='left';const heading=String(scene.visual||'DOCUMENTARY SCENE').toUpperCase();ctx.fillText(heading.slice(0,54),64*scale,height*.72, width-128*scale);
