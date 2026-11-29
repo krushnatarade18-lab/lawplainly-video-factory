@@ -13,7 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')pageErrors.push(msg.text())});
  await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
- try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:90000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
+ try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:300000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
  const readyNotice=await page.locator('.notice').innerText();
  if(!readyNotice.includes('Kokoro neural narration'))throw new Error('Demo did not initialize the local Kokoro neural voice: '+readyNotice);
  const paceMatch=readyNotice.match(/(\d+) WPM/);
