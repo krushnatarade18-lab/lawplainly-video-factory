@@ -35,7 +35,7 @@ test('local auto editor applies documentary motion, captions, cuts and default m
   assert.equal(scene.musicGain,18);
   assert.equal(scene.sfxGain,35);
   assert.equal(scene.captionEmphasis,'key-words');
-  assert.equal(scene.editEngine,'local-director-v1');
+  assert.equal(scene.editEngine,'local-director-v2');
  }
  assert.equal(edited[0].transition,'Fade in');
  assert.equal(edited[1].transition,'Wipe left');
@@ -47,4 +47,15 @@ test('local auto editor is deterministic and does not mutate input scenes',()=>{
  const b=applyLocalAutoEdit(source,'documentary');
  assert.deepEqual(a,b);
  assert.equal(JSON.stringify(source),before);
+});
+
+test('selected production kit changes scene direction and is recorded on each scene',()=>{
+ const insurance=applyLocalAutoEdit(source,'Premium documentary','insurance');
+ assert.equal(insurance[0].productionKit,'insurance');
+ assert.equal(insurance[0].productionKitName,'Insurance Investigation');
+ assert.match(insurance[0].direction,/coverage decision trees/i);
+ assert.match(insurance[0].editReason,/Insurance Investigation/);
+ const tax=applyLocalAutoEdit(source,'Premium documentary','tax');
+ assert.equal(tax[0].productionKit,'tax');
+ assert.match(tax[0].direction,/official IRS source pages/i);
 });
