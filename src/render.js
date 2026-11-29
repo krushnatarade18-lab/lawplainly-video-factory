@@ -94,6 +94,21 @@ function drawReferenceMotionPack(ctx,scene,t,w,h,scale=1){
  ctx.restore();
  for(let i=0;i<3;i++){const phase=(t*1.3+i*.34)%1,px=w*(.48+i*.055)+Math.sin(t*2+i)*8*scale,py=h*(.76-phase*.16);ctx.save();ctx.globalAlpha=.22+(1-phase)*.28;ctx.translate(px,py);ctx.rotate((i-1)*.12+Math.sin(t*2+i)*.025);ctx.fillStyle=i===1?'#e9c84b':'#dfe9dd';ctx.fillRect(-20*scale,-13*scale,40*scale,26*scale);ctx.fillStyle='#284334';ctx.fillRect(-13*scale,-5*scale,26*scale,2*scale);ctx.fillRect(-13*scale,1*scale,19*scale,2*scale);ctx.restore()}
 }
+export function resolveVisemeMouthState(track=[],time=0){
+ const t=Math.max(0,Number(time)||0),items=Array.isArray(track)?track:[];
+ const active=items.find(item=>t>=Number(item.start||0)&&t<=Number(item.start||0)+Math.max(.025,Number(item.duration)||0));
+ if(!active)return {viseme:'sil',open:0,width:1,round:0,speaking:false};
+ const key=String(active.viseme||'sil').toLowerCase();
+ const shapes={
+  pp:{open:.025,width:.68,round:0},mm:{open:.015,width:.65,round:0},ff:{open:.13,width:.78,round:0},vv:{open:.15,width:.82,round:0},
+  th:{open:.22,width:.86,round:0},dd:{open:.28,width:.92,round:0},kk:{open:.3,width:.96,round:0},ch:{open:.16,width:.9,round:0},ss:{open:.1,width:1.05,round:0},
+  nn:{open:.12,width:.92,round:0},rr:{open:.25,width:.95,round:0},aa:{open:.88,width:1.12,round:0},e:{open:.43,width:1.15,round:0},
+  i:{open:.2,width:1.2,round:0},o:{open:.5,width:.72,round:1},u:{open:.28,width:.58,round:1},sil:{open:0,width:1,round:0}
+ };
+ const shape=shapes[key]||shapes.sil;
+ return {...shape,viseme:key,speaking:shape.open>.035};
+}
+
 export function resolveCharacterMotionState(profile={},time=0){
  const t=Math.max(0,Number(time)||0);
  const gesture=['explain','point','emphasis','listen'].includes(profile.gesture)?profile.gesture:'explain';
@@ -102,9 +117,11 @@ export function resolveCharacterMotionState(profile={},time=0){
  const phase=(Math.sin(t*2.15)+1)/2;
  const blink=Math.abs(Math.sin(t*3.7+0.4))>.985;
  const measured=Number.isFinite(Number(profile.speakingLevel))?clamp(Number(profile.speakingLevel),0,1):null;
- const speaking=profile.speaking===false?false:measured!==null?measured>.012:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
- const mouthOpen=profile.speaking===false?0:measured!==null?clamp((measured-.006)*34,0,1):speaking?(.35+Math.abs(Math.sin(t*8))*.65):0;
- return {gesture,expression,phase,blink,speaking,mouthOpen,intensity,breath:Math.sin(t*2.4)*1.4*intensity||0,headTilt:Math.sin(t*1.15)*.012*intensity||0,shoulderSway:Math.sin(t*1.8)*2.2*intensity||0};
+ const viseme=Array.isArray(profile.visemeTrack)?resolveVisemeMouthState(profile.visemeTrack,profile.speechTime):null;
+ const speaking=profile.speaking===false?false:viseme?viseme.speaking:measured!==null?measured>.012:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
+ const mouthOpen=profile.speaking===false?0:viseme?viseme.open:measured!==null?clamp((measured-.006)*34,0,1):speaking?(.35+Math.abs(Math.sin(t*8))*.65):0;
+ const mouthWidth=viseme?.width??1,mouthRound=viseme?.round??0;
+ return {gesture,expression,phase,blink,speaking,mouthOpen,mouthWidth,mouthRound,intensity,breath:Math.sin(t*2.4)*1.4*intensity||0,headTilt:Math.sin(t*1.15)*.012*intensity||0,shoulderSway:Math.sin(t*1.8)*2.2*intensity||0};
 }
 
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1,parallax={}){
@@ -146,7 +163,7 @@ function drawCharacterIllustration(ctx,profile,t,w,h,scale=1,parallax={}){
  ctx.moveTo(-19,browY);ctx.lineTo(-7,browY+(motion.expression==='concerned'?4:0));
  ctx.moveTo(7,browY+(motion.expression==='concerned'?4:0));ctx.lineTo(19,browY);ctx.stroke();
  if(motion.expression==='serious'){ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.stroke()}
- else if(motion.speaking){ctx.fillStyle='rgba(75,35,31,.96)';ctx.beginPath();ctx.ellipse(0,-11,4.4,1.8+motion.mouthOpen*5.8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(248,226,211,.9)';ctx.fillRect(-2.5,-12.2,5,1.2)}
+ else if(motion.speaking){ctx.fillStyle='rgba(75,35,31,.96)';ctx.beginPath();ctx.ellipse(0,-11,4.4*motion.mouthWidth,1.2+motion.mouthOpen*5.8,0,0,Math.PI*2);ctx.fill();if(motion.mouthOpen>.18){ctx.fillStyle='rgba(248,226,211,.92)';ctx.fillRect(-2.5*motion.mouthWidth,-12.2,5*motion.mouthWidth,1.2);ctx.fillStyle='rgba(35,18,17,.65)';ctx.beginPath();ctx.ellipse(0,-9.2,2.3*motion.mouthWidth,Math.max(.4,motion.mouthOpen*2.2),0,0,Math.PI*2);ctx.fill()}}
  else{ctx.beginPath();ctx.moveTo(-7,-12);ctx.quadraticCurveTo(0,motion.expression==='concerned'?-8:-7,8,-12);ctx.stroke()}
  // Restrained breathing and shoulder movement.
  ctx.strokeStyle='rgba(225,236,223,.16)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-48,86+motion.breath);ctx.quadraticCurveTo(0,76+motion.breath,48,86+motion.breath);ctx.stroke();
@@ -322,7 +339,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     ctx.fillStyle=referenceLook?'#e9c84b':'#dcae65';ctx.font='600 '+(18*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64*scale,68*scale);
     ctx.fillStyle='#fff';ctx.font='700 '+(34*scale)+'px Arial';ctx.textAlign='left';const heading=String(scene.visual||'DOCUMENTARY SCENE').toUpperCase();ctx.fillText(heading.slice(0,54),64*scale,height*.72, width-128*scale);
     drawSceneOverlay(ctx,scene,local,width,height,scale);
-    if(scene.character&&scene.characterVisible!==false){const character={...scene.character,gesture:scene.characterGesture||scene.character.gesture,expression:scene.characterExpression||scene.character.expression,motionIntensity:scene.characterMotionIntensity??scene.character.motionIntensity,speakingLevel};drawCharacterIllustration(ctx,character,local,width,height,scale,{x:parallax.characterX,y:parallax.characterY,scale:parallax.characterScale});}
+    if(scene.character&&scene.characterVisible!==false){const character={...scene.character,gesture:scene.characterGesture||scene.character.gesture,expression:scene.characterExpression||scene.character.expression,motionIntensity:scene.characterMotionIntensity??scene.character.motionIntensity,speakingLevel,visemeTrack:scene.visemeTrack,speechTime:local*duration};drawCharacterIllustration(ctx,character,local,width,height,scale,{x:parallax.characterX,y:parallax.characterY,scale:parallax.characterScale});}
     drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height,scale,local,scene.visualTreatment||'navy-editorial');
     ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=(16*scale)+'px Arial';ctx.fillText(String(title||'LAWPLAINLY').slice(0,72),64*scale,height-66*scale,width-128*scale);ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64*scale,height-34*scale);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(64*scale,height-18*scale,width-128*scale,4*scale);ctx.fillStyle='#dcae65';ctx.fillRect(64*scale,height-18*scale,(width-128*scale)*((elapsed+(performance.now()-started)/1000)/total),4*scale);
     if(previousFrame&&local<Math.min(.55/duration,.28)){
