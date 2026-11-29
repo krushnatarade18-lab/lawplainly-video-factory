@@ -9,6 +9,9 @@ const ROLES=[
  {id:'consumer',label:'Everyday consumer',match:/\b(consumer|customer|buyer|refund|claim|insurance|policyholder|borrower)\b/i,wardrobe:'everyday smart-casual clothing',setting:'home or service counter'}
 ];
 const hash=value=>{let h=2166136261;for(const ch of value)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+export function getHostCharacterProfile(){
+ return {id:'lp-lawplainly-host',role:'host',label:'THE LAWPLAINLY HOST',wardrobe:'signature midnight-navy suit, white shirt and gold tie',setting:'premium legal-documentary presenter stage',artStyle:'original premium 2D editorial animation, consistent adult male presenter, confident approachable expression, polished vector-painted shading, clean silhouette',skinTone:'#c58e6d',hairTone:'#24232b',wardrobeColor:'#172b46',identityKey:'lawplainly-signature-host-v1',expression:'confident',gesture:'explain',persona:'host',motionIntensity:.82};
+}
 export function getCharacterProfile(text=''){
  const source=clean(text),role=ROLES.find(item=>item.match.test(source))||ROLES[ROLES.length-1];
  const seed=hash(role.id),skin=['#a96f50','#d39a72','#edc5a0','#80543f'][seed%4],hair=['#211d1a','#4a3024','#292b32','#78604a'][(seed>>>3)%4],shirt=['#243a35','#35445c','#4d3d32','#263b50'][(seed>>>6)%4];
