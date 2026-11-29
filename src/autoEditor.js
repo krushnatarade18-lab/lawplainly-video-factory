@@ -46,7 +46,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    overlayStyle:rule.overlay,
    overlayLabel:isSource?'PRIMARY SOURCE · VERIFY URL':'LAWPLAINLY EXPLAINS',
    overlayText,
-   caption:scene.caption&&scene.caption!==scene.narration?scene.caption:shortCaption(narration),
+   caption:clean(scene.caption)||narration,
    captionEmphasis:'key-words',
    captionSize:'large',
    captionPosition:'bottom',
