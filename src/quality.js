@@ -16,9 +16,10 @@ export function inspectProject({script='',scenes=[],assets=[],totalDuration}={})
  const linkedAudio=linked.filter(a=>a.kind==='audio');if(!linkedAudio.some((a,i)=>(a.role||(i===0?'voice':'music'))==='voice'))warnings.push('No voiceover audio is linked. Narration text is not converted into speech by this renderer.');
  if(scenes.some(s=>String(s.caption||s.narration||'').length>58))warnings.push('Some captions may be too long for comfortable mobile reading.');
  if(scenes.some(s=>['lower-third','stat-card','chapter-card','key-quote'].includes(s.overlayStyle)&&!String(s.overlayText||'').trim()&&s.overlayStyle!=='stat-card'))warnings.push('An editorial overlay has no custom text; check that its fallback text is appropriate.');
- if(scenes.some(s=>Number(s.voiceGain??100)<0||Number(s.voiceGain??100)>150||Number(s.musicGain??18)<0||Number(s.musicGain??18)>150||Number(s.sfxGain??35)<0||Number(s.sfxGain??35)>150))errors.push('Voice, music and SFX gain must be between 0% and 150%.');
- if(scenes.some(s=>Number(s.audioSourceIn)<0||Number(s.audioSourceOut)<0))errors.push('Audio clip IN/OUT points cannot be negative.');
- if(scenes.some(s=>Number(s.audioSourceOut)>0&&Number(s.audioSourceIn||0)>=Number(s.audioSourceOut)))errors.push('Audio clip IN point must be earlier than its OUT point.');
+ const invalidRange=(value,min,max)=>value!==undefined&&value!==null&&value!==''&&(!Number.isFinite(Number(value))||Number(value)<min||Number(value)>max);
+ if(scenes.some(s=>invalidRange(s.voiceGain,0,150)||invalidRange(s.musicGain,0,150)||invalidRange(s.sfxGain,0,150)))errors.push('Voice, music and SFX gain must be finite values between 0% and 150%.');
+ if(scenes.some(s=>invalidRange(s.audioSourceIn,0,Number.MAX_SAFE_INTEGER)||invalidRange(s.audioSourceOut,0,Number.MAX_SAFE_INTEGER)))errors.push('Audio clip IN/OUT points must be finite non-negative numbers.');
+ if(scenes.some(s=>Number.isFinite(Number(s.audioSourceOut))&&Number(s.audioSourceOut)>0&&Number(s.audioSourceIn||0)>=Number(s.audioSourceOut)))errors.push('Audio clip IN point must be earlier than its OUT point.');
  if(scenes.some(s=>String(s.caption||'').trim().length>110))warnings.push('Some captions exceed 110 characters and may be difficult to read on a phone.');
  if(scenes.some(s=>Number(s.musicDuck)<0||Number(s.musicDuck)>100))errors.push('Music-under-voice ducking must be between 0% and 100%.');
  const narration=(scenes||[]).map(s=>String(s.narration||'')).join(' ').replace(/\s+/g,' ').trim();
