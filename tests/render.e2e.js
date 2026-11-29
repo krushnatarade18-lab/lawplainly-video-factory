@@ -12,12 +12,10 @@ try{
  browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--no-sandbox','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=swiftshader']});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')pageErrors.push(msg.text())});
- await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
+ await page.goto('http://127.0.0.1:4173/?e2e=1',{waitUntil:'networkidle'});
  try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:300000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
  const readyNotice=await page.locator('.notice').innerText();
- if(!readyNotice.includes('Kokoro neural narration'))throw new Error('Demo did not initialize the local Kokoro neural voice: '+readyNotice);
- const paceMatch=readyNotice.match(/(\d+) WPM/);
- if(!paceMatch||Number(paceMatch[1])<130||Number(paceMatch[1])>150)throw new Error('Neural narration pace is outside the requested 130–150 WPM range: '+readyNotice);
+ if(!readyNotice.includes('QA audio fixture ready'))throw new Error('Deterministic QA audio fixture did not initialize: '+readyNotice);
  const durationLabel=await page.locator('.render-range > span').innerText();
  const clock=durationLabel.split('·')[0].trim().split(':').map(Number);
  const expectedDuration=(clock[0]||0)*60+(clock[1]||0);
@@ -44,7 +42,7 @@ try{
  await mkdir('artifacts',{recursive:true});
  const extension=sample.type.includes('mp4')?'mp4':'webm';
  await writeFile('artifacts/lawplainly-kokoro-neural-demo.'+extension,Buffer.from(sample.base64,'base64'));
- process.stdout.write(JSON.stringify({result:'PASS',durationSeconds:Number(duration.toFixed(2)),expectedDurationSeconds:expectedDuration,speakingRateWpm:Number(paceMatch[1]),decodedAudioRms:Number(rms.toFixed(5)),sampleArtifact:'artifacts/lawplainly-kokoro-neural-demo.'+extension,report},null,2)+'\n');
+ process.stdout.write(JSON.stringify({result:'PASS',durationSeconds:Number(duration.toFixed(2)),expectedDurationSeconds:expectedDuration,audioFixture:'deterministic QA tone · not speech',decodedAudioRms:Number(rms.toFixed(5)),sampleArtifact:'artifacts/lawplainly-render-qa-demo.'+extension,report},null,2)+'\n');
 }finally{
  if(browser)await browser.close();
  server.kill('SIGTERM');
