@@ -23,6 +23,17 @@ export function resolveVoiceAudioRange({scene,elapsed,total,sourceDuration,share
  return {sourceIn:start,sourceOut:end,automatic:true};
 }
 function cameraMotion(name,p){const t=clamp(p,0,1),ease=t*t*(3-2*t);switch(name){case 'slow-pull-out':return {zoom:1.12-.12*ease,x:0,y:0};case 'pan-left':return {zoom:1.12,x:-.7*ease,y:0};case 'pan-right':return {zoom:1.12,x:.7*ease,y:0};case 'drift-up':return {zoom:1.12,x:0,y:-.65*ease};case 'drift-down':return {zoom:1.12,x:0,y:.65*ease};case 'subtle-handheld':return {zoom:1.045+Math.sin(t*19)*.008,x:Math.sin(t*23)*.035,y:Math.cos(t*17)*.025};case 'static':return {zoom:1,x:0,y:0};default:return {zoom:1+.12*ease,x:0,y:0}}}
+export function resolveCameraMotionState(name='slow-push-in',progress=0,settings={}){
+ const t=clamp(Number(progress)||0,0,1),ease=t*t*(3-2*t),base=cameraMotion(name,t);
+ const start=Number.isFinite(Number(settings.cameraStartZoom))?clamp(Number(settings.cameraStartZoom)/100,1,1.35):cameraMotion(name,0).zoom;
+ const end=Number.isFinite(Number(settings.cameraEndZoom))?clamp(Number(settings.cameraEndZoom)/100,1,1.35):cameraMotion(name,1).zoom;
+ const hasStart=settings.cameraStartZoom!==undefined&&settings.cameraStartZoom!==null;
+ const hasEnd=settings.cameraEndZoom!==undefined&&settings.cameraEndZoom!==null;
+ const zoom=hasStart||hasEnd?start+(end-start)*ease:base.zoom;
+ const intensity=clamp(Number.isFinite(Number(settings.cameraMotionIntensity))?Number(settings.cameraMotionIntensity):1,0,1);
+ const panX=clamp(Number(settings.cameraPanX)||0,-100,100)/100,panY=clamp(Number(settings.cameraPanY)||0,-100,100)/100;
+ return {zoom:clamp(1+(zoom-1)*intensity,1,1.35),x:clamp((base.x+panX)*intensity,-1,1),y:clamp((base.y+panY)*intensity,-1,1),progress:t,easedProgress:ease,intensity};
+}
 function drawCover(ctx,source,w,h,zoom=1,panX=0,panY=0){
  const sw=source.videoWidth||source.naturalWidth||w,sh=source.videoHeight||source.naturalHeight||h;
  if(!sw||!sh)return;
@@ -286,7 +297,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
    const started=performance.now(),durationMs=duration*1000;const transitionText=String(scene.transition||'').toLowerCase();const fadeSeconds=Math.min(0.8,duration/3);const crossDissolve=/dissolve|cross.?fade/.test(transitionText);const wantsFadeIn=/fade in|fade through|fade to black/.test(transitionText)||i===0;const wantsFadeOut=/fade out|fade through|fade to black/.test(transitionText);
    while(performance.now()-started<durationMs){
     if(audioAnalyser&&audioSamples){audioAnalyser.getFloatTimeDomainData(audioSamples);let sum=0;for(let k=0;k<audioSamples.length;k++)sum+=audioSamples[k]*audioSamples[k];audioRmsPeak=Math.max(audioRmsPeak,Math.sqrt(sum/audioSamples.length));}
-    const local=(performance.now()-started)/durationMs,motion=cameraMotion(scene.motion||'slow-push-in',local);framesDrawn++;if(visual?.tagName==='VIDEO'&&Number(scene.sourceOut)>Number(scene.sourceIn||0)&&visual.currentTime>=Number(scene.sourceOut))visual.pause();
+    const local=(performance.now()-started)/durationMs,motion=resolveCameraMotionState(scene.motion||'slow-push-in',local,scene);framesDrawn++;if(visual?.tagName==='VIDEO'&&Number(scene.sourceOut)>Number(scene.sourceIn||0)&&visual.currentTime>=Number(scene.sourceOut))visual.pause();
     const referenceLook=scene.visualTreatment==='emerald-2.5d';if(referenceLook)drawReferenceBackdrop(ctx,width,height,local,scale);else{const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,'#101c31');grad.addColorStop(1,'#070a11');ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);}
     if(visual){try{if(visual.tagName==='VIDEO'&&visual.readyState>=2)drawCover(ctx,visual,width,height,motion.zoom,motion.x,motion.y);else if(visual.tagName==='IMG')drawCover(ctx,visual,width,height,motion.zoom,motion.x,motion.y)}catch{}}
     if(referenceLook){ctx.save();ctx.translate(width/2,height/2);ctx.scale(motion.zoom,motion.zoom);ctx.translate(-width/2+motion.x*width*.04,-height/2+motion.y*height*.04);drawReferenceGraphic(ctx,scene,local,width,height,scale);ctx.restore();}else if(!visual){ctx.save();ctx.translate(width/2,height/2);ctx.scale(motion.zoom,motion.zoom);ctx.translate(-width/2+motion.x*width*.04,-height/2+motion.y*height*.04);drawEditorialGraphic(ctx,scene,local,width,height,scale);ctx.restore();}
