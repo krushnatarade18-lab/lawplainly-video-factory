@@ -8,8 +8,8 @@ const put=async(id,blob)=>{const d=await dbOpen();await new Promise((ok,no)=>{co
 const get=async id=>{const d=await dbOpen();const v=await new Promise((ok,no)=>{const r=d.transaction('files').objectStore('files').get(id);r.onsuccess=()=>ok(r.result?.blob||null);r.onerror=()=>no(r.error)});d.close();return v;};
 const del=async id=>{const d=await dbOpen();await new Promise((ok,no)=>{const t=d.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error)});d.close();};
 const bytes=n=>n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
-export default function MediaLibrary({onAssetsChange,active,selected,onLink,initialAssets=[],demoReady=true}) {
- const [assets,setAssets]=useState([]),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[kitId,setKitId]=useState('legal'),[storage,setStorage]=useState(null),input=useRef(null),urls=useRef({});
+export default function MediaLibrary({onAssetsChange,active,selected,onLink,initialAssets=[],demoReady=true,kitId='legal',onKitChange}) {
+ const [assets,setAssets]=useState([]),[filter,setFilter]=useState('all'),[query,setQuery]=useState(''),[storage,setStorage]=useState(null),input=useRef(null),urls=useRef({});
  const kit=getProductionKit(kitId);
  useEffect(()=>{let live=true;const read=async()=>{try{const estimate=await navigator.storage?.estimate?.();if(live&&estimate)setStorage({usage:estimate.usage||0,quota:estimate.quota||0,persistent:await navigator.storage?.persisted?.()||false})}catch{}};read();return()=>{live=false}},[assets.length]);
  const publish=next=>{setAssets(next);onAssetsChange?.(next.map(({url,...a})=>a));};
@@ -22,7 +22,7 @@ export default function MediaLibrary({onAssetsChange,active,selected,onLink,init
  return <div className="media-library">
   <section className="production-library">
    <div className="production-heading"><div><span className="eyebrow">LAWPLAINLY PRODUCTION SYSTEM</span><h3>Reusable documentary kits</h3><p>Choose a subject format. These are reusable edit blueprints, not pre-made licensed footage.</p></div><span className="production-badge">EXPANDABLE LIBRARY</span></div>
-   <div className="production-kit-grid">{PRODUCTION_KITS.map(item=><button key={item.id} className={"production-kit "+(kitId===item.id?"active":"")} onClick={()=>setKitId(item.id)}><b>{item.name}</b><small>{item.tag}</small></button>)}</div>
+   <div className="production-kit-grid">{PRODUCTION_KITS.map(item=><button key={item.id} className={"production-kit "+(kitId===item.id?"active":"")} onClick={()=>onKitChange?.(item.id)}><b>{item.name}</b><small>{item.tag}</small></button>)}</div>
    <div className="production-kit-detail"><div><b>{kit.name}</b><small>{kit.sequence.join("  →  ")}</small></div><div className="kit-columns"><div><strong>RECURRING CHARACTERS</strong><p>{kit.characters.join(" · ")}</p></div><div><strong>VISUAL ASSET NEEDS</strong><p>{kit.visuals.join(" · ")}</p></div><div><strong>MOTION LANGUAGE</strong><p>{kit.motion.join(" · ")}</p></div><div><strong>SFX / AUDIO PALETTE</strong><p>{kit.audio.join(" · ")}</p></div></div></div>
    <div className="asset-taxonomy"><b>LONG-TERM ASSET CATEGORIES</b><div>{GLOBAL_ASSET_CATEGORIES.map(x=><span key={x.id}><strong>{x.name}</strong><small>{x.examples}</small></span>)}</div></div>
   </section>
