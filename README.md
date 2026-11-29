@@ -114,3 +114,7 @@ Every scene can frame linked image/video footage as full-screen B-roll, split-sc
 ## Animated primary-source evidence card
 
 Official-source scenes can use the new animated Primary Source Evidence Card. Enter the agency/source name, exact document or page title, publication date, official URL, and a short exact excerpt in the scene inspector; the renderer reveals the card with a smooth upward entrance and progress underline. Auto Edit assigns this treatment to official document/source scenes. All displayed source details are editor-entered and are not fetched, authenticated, or fact-checked by the studio. Confirm the URL, publication date, quotation, jurisdiction, and usage rights against the original source before publishing; do not use placeholder text as evidence.
+
+
+## Animated legal process flow
+- The scene inspector includes an animated 2–5 step legal-process flow graphic. Enter concise steps separated by `|`; connector lines and the active step animate with scene progress. It is a visual explainer only: the editor must verify every procedural step for the relevant jurisdiction and date.
