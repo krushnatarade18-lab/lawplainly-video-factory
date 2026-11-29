@@ -27,3 +27,19 @@ export function getCaptionWordIndex(text,progress){
  for(let i=0;i<weights.length;i++){elapsed+=weights[i];if(target<elapsed)return i;}
  return words.length-1;
 }
+
+
+// Smooth caption animation envelope. Progress is normalized to the scene.
+export function getCaptionMotionState(progress=0){
+ const p=clamp(Number(progress)||0,0,1);
+ const enter=clamp(p/.14,0,1);
+ const exit=clamp((1-p)/.09,0,1);
+ const easeIn=1-Math.pow(1-enter,3);
+ const easeOut=1-Math.pow(1-exit,3);
+ return {
+  opacity:Math.min(1,easeIn,easeOut),
+  scale:.94+.06*easeIn,
+  offsetY:(1-easeIn)*18-(1-easeOut)*8,
+  activeWordPulse:.0+.035*(.5+.5*Math.sin(p* Math.PI*2*8))
+ };
+}
