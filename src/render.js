@@ -377,6 +377,37 @@ function drawLegalDocument(ctx,scene,progress,w,h,scale=1){
  ctx.fillStyle='#8b5b32';ctx.font='700 '+(10*scale)+'px Arial';ctx.fillText('EDITOR-CREATED EXPLAINER · NOT AN OFFICIAL DOCUMENT IMAGE',x+pad,y+ph-22*scale,pw-pad*2);
  ctx.restore();
 }
+export function resolveEvidenceBoardState(progress=0,entries=[]){
+ const source=Array.isArray(entries)?entries:[],p=clamp(Number(progress)||0,0,1),items=source.slice(0,3).map((entry,index)=>({
+  claim:String(entry?.claim||'Evidence item '+(index+1)).trim().slice(0,110),
+  source:String(entry?.source||'Source not entered').trim().slice(0,54),
+  url:String(entry?.url||'').trim().slice(0,180),
+  revealed:index<Math.ceil(p*Math.min(3,source.length))
+ }));
+ return {progress:p,items,revealCount:items.filter(x=>x.revealed).length};
+}
+function drawEvidenceBoard(ctx,scene,progress,w,h,scale=1){
+ const raw=String(scene.evidenceEntries||'Confirmed fact|Official source|https://www.irs.gov').split(/\r?\n/),entries=[];
+ for(const line of raw){if(entries.length>=3)break;const parts=line.split('|');if(parts.length<2)continue;const claim=parts[0].trim(),source=parts[1].trim(),url=parts.slice(2).join('|').trim();if(claim&&source)entries.push({claim,source,url});}
+ const state=resolveEvidenceBoardState(progress,entries),left=w*.065,top=h*.15,pw=w*.87,ph=h*.7,gap=14*scale,pad=22*scale;
+ ctx.save();ctx.fillStyle='rgba(5,12,22,.97)';roundedRect(ctx,left,top,pw,ph,20*scale);ctx.fill();
+ ctx.strokeStyle='rgba(224,180,108,.7)';ctx.lineWidth=2*scale;roundedRect(ctx,left,top,pw,ph,20*scale);ctx.stroke();
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#e0b46c';ctx.font='700 '+(13*scale)+'px Arial';
+ ctx.fillText(String(scene.overlayLabel||'LAWPLAINLY · EVIDENCE BOARD').toUpperCase().slice(0,54),left+pad,top+29*scale);
+ ctx.fillStyle='#f5f7fb';ctx.font='700 '+(23*scale)+'px Georgia';
+ ctx.fillText(String(scene.evidenceTitle||'WHAT THE PRIMARY SOURCES SAY').slice(0,58),left+pad,top+66*scale,pw-pad*2);
+ const cardTop=top+94*scale,cardGap=gap,cardH=(ph-135*scale-cardGap*2)/3,cardW=pw-pad*2;
+ state.items.forEach((item,index)=>{
+  const y=cardTop+index*(cardH+cardGap);ctx.globalAlpha=item.revealed?1:.25;
+  ctx.fillStyle='rgba(28,43,61,.96)';roundedRect(ctx,left+pad,y,cardW,cardH,10*scale);ctx.fill();
+  ctx.fillStyle='#e0b46c';ctx.font='700 '+(10*scale)+'px Arial';ctx.fillText('EVIDENCE '+String(index+1).padStart(2,'0'),left+pad+12*scale,y+16*scale);
+  ctx.fillStyle='#f5f7fb';ctx.font='600 '+(14*scale)+'px Arial';ctx.fillText(item.claim,left+pad+12*scale,y+Math.min(cardH*.48,38*scale),cardW-24*scale);
+  ctx.fillStyle='#c1ccda';ctx.font='400 '+(10*scale)+'px Arial';ctx.fillText(item.source,left+pad+12*scale,y+cardH-13*scale,cardW-24*scale);
+  if(item.url){ctx.fillStyle='#8eb9df';ctx.font='400 '+(9*scale)+'px Arial';ctx.textAlign='right';ctx.fillText(item.url,left+pad+cardW-12*scale,y+cardH-13*scale,cardW*.58);ctx.textAlign='left';}
+ });
+ ctx.globalAlpha=1;ctx.fillStyle='#aebdce';ctx.font='400 '+(9*scale)+'px Arial';ctx.fillText('EDITOR-ENTERED REFERENCES · OPEN AND VERIFY EACH ORIGINAL SOURCE BEFORE PUBLISHING',left+pad,top+ph-13*scale,pw-pad*2);
+ ctx.restore();
+}
 export function resolveLegalTimelineState(progress=0,events=[]){
  const source=Array.isArray(events)?events:[],p=clamp(Number(progress)||0,0,1),items=source.slice(0,5).map((event,index)=>({
   date:String(event?.date||'Date '+(index+1)).trim().slice(0,22),
@@ -465,11 +496,11 @@ function drawJurisdictionLocator(ctx,scene,progress,w,h,scale=1){
 }
 function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
  const style=String(scene.overlayStyle||'none'),text=String(scene.overlayText||'').trim(),label=String(scene.overlayLabel||'LAWPLAINLY EXPLAINS').trim();
- if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card','process-flow','jurisdiction-locator','financial-chart','legal-document','legal-timeline'].includes(style))return;
+ if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card','process-flow','jurisdiction-locator','financial-chart','legal-document','legal-timeline','evidence-board'].includes(style))return;
  const t=clamp(progress/.18,0,1),ease=1-Math.pow(1-t,3),accent='#e0b46c',white='#f5f7fb',muted='#c1ccda';
  const extracted=(String(scene.narration||'').match(/\$[\d,]+(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?\b/)||[])[0];const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):style==='stat-card'?(extracted||String(scene.visual||'KEY FACT')):String(scene.visual||'DOCUMENTARY EXPLAINER'));
  ctx.save();ctx.globalAlpha=.97;ctx.textBaseline='middle';
- if(style==='jurisdiction-locator'){drawJurisdictionLocator(ctx,scene,progress,w,h,scale);}else if(style==='process-flow'){drawProcessFlow(ctx,scene,progress,w,h,scale);}else if(style==='financial-chart'){drawFinancialChart(ctx,scene,progress,w,h,scale);}else if(style==='legal-document'){drawLegalDocument(ctx,scene,progress,w,h,scale);}else if(style==='legal-timeline'){drawLegalTimeline(ctx,scene,progress,w,h,scale);}else if(style==='lower-third'){
+ if(style==='jurisdiction-locator'){drawJurisdictionLocator(ctx,scene,progress,w,h,scale);}else if(style==='process-flow'){drawProcessFlow(ctx,scene,progress,w,h,scale);}else if(style==='financial-chart'){drawFinancialChart(ctx,scene,progress,w,h,scale);}else if(style==='legal-document'){drawLegalDocument(ctx,scene,progress,w,h,scale);}else if(style==='legal-timeline'){drawLegalTimeline(ctx,scene,progress,w,h,scale);}else if(style==='evidence-board'){drawEvidenceBoard(ctx,scene,progress,w,h,scale);}else if(style==='lower-third'){
   const x=64*scale-(1-ease)*w*.24,y=h*.49,pw=w*.53,ph=h*.16;
   ctx.fillStyle='rgba(5,12,22,.88)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,6*scale,ph);
   ctx.font='600 '+(13*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,56),x+22*scale,y+30*scale,pw-42*scale);
