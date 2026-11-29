@@ -77,8 +77,11 @@ function drawCharacterIllustration(ctx,profile,t,w,h,scale=1){
  const faceShade=ctx.createLinearGradient(-35,-35,35,-5);faceShade.addColorStop(0,'rgba(255,255,255,.18)');faceShade.addColorStop(1,'rgba(52,28,20,.18)');ctx.fillStyle=faceShade;ctx.beginPath();ctx.ellipse(0,-35,37,48,0,0,Math.PI*2);ctx.fill();
  // hair silhouette and simple, non-photoreal facial details
  ctx.fillStyle=profile.hairTone||'#29231f';ctx.beginPath();ctx.ellipse(0,-67,38,20,0,Math.PI,Math.PI*2);ctx.lineTo(37,-42);ctx.quadraticCurveTo(23,-55,12,-57);ctx.quadraticCurveTo(-8,-49,-36,-39);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(30,27,24,.78)';ctx.beginPath();ctx.ellipse(-13,-34,3,2,0,0,Math.PI*2);ctx.ellipse(13,-34,3,2,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='rgba(90,47,38,.75)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-7,-12);ctx.quadraticCurveTo(0,-8,8,-12);ctx.stroke();
+ const blink=Math.abs(Math.sin(t*10.5))>.975;
+ ctx.fillStyle='rgba(30,27,24,.82)';ctx.beginPath();if(blink){ctx.fillRect(-17,-34,8,2);ctx.fillRect(9,-34,8,2)}else{ctx.ellipse(-13,-34,3,2.5,0,0,Math.PI*2);ctx.ellipse(13,-34,3,2.5,0,0,Math.PI*2)}ctx.fill();
+ const speaking=Math.sin(t*42)>.25;ctx.fillStyle='rgba(90,47,38,.9)';ctx.beginPath();if(speaking)ctx.ellipse(0,-11,4.5,5.5,0,0,Math.PI*2);else{ctx.moveTo(-7,-12);ctx.quadraticCurveTo(0,-8,8,-12);ctx.lineWidth=2.2;ctx.strokeStyle='rgba(90,47,38,.75)';ctx.stroke()}ctx.fill();
+ // restrained breathing and shoulder movement keeps the portrait from feeling static
+ ctx.strokeStyle='rgba(225,236,223,.16)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-48,86+Math.sin(t*6)*1.5);ctx.quadraticCurveTo(0,76+Math.sin(t*6)*1.5,48,86+Math.sin(t*6)*1.5);ctx.stroke();
  if(profile.role==='judge'){ctx.fillStyle='#20242a';ctx.beginPath();ctx.moveTo(-42,-53);ctx.lineTo(-31,-78);ctx.lineTo(31,-78);ctx.lineTo(42,-53);ctx.closePath();ctx.fill()}
  if(profile.role==='attorney'||profile.role==='official'){ctx.fillStyle='#e8e4d9';ctx.beginPath();ctx.moveTo(-12,28);ctx.lineTo(0,45);ctx.lineTo(12,28);ctx.fill();ctx.fillStyle='#d4b35d';ctx.fillRect(-3,44,6,32)}
  ctx.restore();
