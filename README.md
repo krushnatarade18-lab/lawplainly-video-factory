@@ -120,6 +120,9 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 - The scene inspector includes an animated 2–5 step legal-process flow graphic. Enter concise steps separated by `|`; connector lines and the active step animate with scene progress. It is a visual explainer only: the editor must verify every procedural step for the relevant jurisdiction and date.
 
 
+## Animated legal document explainer
+- The scene inspector can render an editorial document-style explainer with a title, agency label, section/date, exact editor-entered excerpt and a progress-revealed highlight for an exact phrase. It is explicitly labeled as an editor-created explainer, not an official document image. It does not fetch, authenticate, quote-check, or fact-check source text; verify every excerpt and citation against the original source.
+
 ## U.S. jurisdiction locator (schematic)
 - The editor can add an animated jurisdiction panel with editable jurisdiction/state name, federal/state label, court or agency, and manually positioned marker.
 - The graphic intentionally uses an approximate contiguous-U.S. silhouette with no state boundaries. It is labeled schematic and not to scale; marker coordinates are editorial placement only, not geocoding. Verify the actual court, agency, and jurisdiction from primary sources before publishing.
