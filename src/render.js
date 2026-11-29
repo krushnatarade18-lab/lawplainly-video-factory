@@ -313,13 +313,42 @@ export function resolveSourceCardState(progress=0){
  const p=clamp(Number(progress)||0,0,1),ease=1-Math.pow(1-p,3);
  return {progress:p,ease,translateY:(1-ease)*42,opacity:ease,ruleWidth:ease};
 }
+export function resolveProcessFlowState(progress=0,count=4){
+ const p=clamp(Number(progress)||0,0,1),n=Math.max(2,Math.min(5,Math.floor(Number(count)||4)));
+ const activeIndex=Math.min(n-1,Math.floor(p*n));
+ return {progress:p,count:n,activeIndex,completed:Math.min(n,Math.floor(p*n)),pulse:.5+.5*Math.sin(p*Math.PI*8)};
+}
+function drawProcessFlow(ctx,scene,progress,w,h,scale=1){
+ const raw=String(scene.processSteps||'Understand the notice|Check the official rule|Confirm eligibility|Take the next step');
+ const steps=raw.split('|').map(s=>s.trim()).filter(Boolean).slice(0,5);
+ while(steps.length<2)steps.push('Next step');
+ const state=resolveProcessFlowState(progress,steps.length),x=w*.075,y=h*.31,pw=w*.85,boxW=Math.min(w*.19,pw/steps.length-16*scale),boxH=h*.19,gap=(pw-boxW*steps.length)/(steps.length-1);
+ ctx.save();ctx.globalAlpha=.98;
+ ctx.fillStyle='rgba(5,12,22,.94)';roundedRect(ctx,x,y-h*.13,pw,h*.48,18*scale);ctx.fill();
+ ctx.strokeStyle='rgba(224,180,108,.55)';ctx.lineWidth=2*scale;roundedRect(ctx,x,y-h*.13,pw,h*.48,18*scale);ctx.stroke();
+ ctx.font='700 '+(13*scale)+'px Arial';ctx.fillStyle='#e0b46c';ctx.fillText(String(scene.overlayLabel||'HOW THE PROCESS WORKS').toUpperCase().slice(0,52),x+24*scale,y-h*.07,pw-48*scale);
+ steps.forEach((step,i)=>{
+  const bx=x+i*(boxW+gap),by=y;
+  if(i<steps.length-1){ctx.strokeStyle=i<state.activeIndex?'#e0b46c':'rgba(190,205,220,.32)';ctx.lineWidth=4*scale;ctx.beginPath();ctx.moveTo(bx+boxW+3*scale,by+boxH*.5);ctx.lineTo(bx+boxW+gap-3*scale,by+boxH*.5);ctx.stroke();const arrow=bx+boxW+gap*.5;ctx.fillStyle=i<state.activeIndex?'#e0b46c':'rgba(190,205,220,.5)';ctx.beginPath();ctx.moveTo(arrow+5*scale,by+boxH*.5);ctx.lineTo(arrow-4*scale,by+boxH*.5-6*scale);ctx.lineTo(arrow-4*scale,by+boxH*.5+6*scale);ctx.closePath();ctx.fill();}
+  const active=i===state.activeIndex,done=i<state.activeIndex;
+  ctx.fillStyle=active?'rgba(224,180,108,.2)':done?'rgba(92,158,125,.2)':'rgba(255,255,255,.055)';roundedRect(ctx,bx,by,boxW,boxH,12*scale);ctx.fill();
+  ctx.strokeStyle=active?'#e0b46c':done?'rgba(125,190,150,.8)':'rgba(190,205,220,.3)';ctx.lineWidth=(active?2.5:1.2)*scale;roundedRect(ctx,bx,by,boxW,boxH,12*scale);ctx.stroke();
+  ctx.beginPath();ctx.arc(bx+boxW*.5,by+30*scale,13*scale,0,Math.PI*2);ctx.fillStyle=active?'#e0b46c':done?'#7fbd98':'#8391a2';ctx.fill();
+  ctx.font='700 '+(12*scale)+'px Arial';ctx.fillStyle='#101923';ctx.textAlign='center';ctx.fillText(String(i+1),bx+boxW*.5,by+30*scale);
+  ctx.fillStyle='#f5f7fb';ctx.font='600 '+(Math.min(15,Math.max(10,boxW/15))*scale)+'px Arial';
+  const words=step.split(/\\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>boxW-14*scale&&line){lines.push(line);line=word}else line=next;}if(line)lines.push(line);
+  lines.slice(0,3).forEach((ln,j)=>ctx.fillText(ln,bx+boxW*.5,by+boxH*.62+j*17*scale));
+  ctx.textAlign='left';
+ });
+ ctx.restore();
+}
 function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
  const style=String(scene.overlayStyle||'none'),text=String(scene.overlayText||'').trim(),label=String(scene.overlayLabel||'LAWPLAINLY EXPLAINS').trim();
- if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card'].includes(style))return;
+ if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card','process-flow'].includes(style))return;
  const t=clamp(progress/.18,0,1),ease=1-Math.pow(1-t,3),accent='#e0b46c',white='#f5f7fb',muted='#c1ccda';
  const extracted=(String(scene.narration||'').match(/\$[\d,]+(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?\b/)||[])[0];const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):style==='stat-card'?(extracted||String(scene.visual||'KEY FACT')):String(scene.visual||'DOCUMENTARY EXPLAINER'));
  ctx.save();ctx.globalAlpha=.97;ctx.textBaseline='middle';
- if(style==='lower-third'){
+ if(style==='process-flow'){drawProcessFlow(ctx,scene,progress,w,h,scale);}else if(style==='lower-third'){
   const x=64*scale-(1-ease)*w*.24,y=h*.49,pw=w*.53,ph=h*.16;
   ctx.fillStyle='rgba(5,12,22,.88)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,6*scale,ph);
   ctx.font='600 '+(13*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,56),x+22*scale,y+30*scale,pw-42*scale);
