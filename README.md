@@ -109,3 +109,8 @@ The scene inspector now provides rendered transition presets: clean cut, cross d
 ## Documentary visual composition layouts
 
 Every scene can frame linked image/video footage as full-screen B-roll, split-screen (visual left or right), picture-in-picture, or a document/evidence focus insert. The renderer applies the layout during export, not only in the inspector preview. Auto Edit assigns restrained defaults for source/document, financial-data and timeline scenes; all choices remain manually editable per scene. Insets use a rounded frame, subtle shadow and a small context label. These are 2D canvas compositions; they do not generate new footage, reconstruct depth, or authenticate uploaded evidence. Verify source identity and media rights before publishing.
+
+
+## Animated primary-source evidence card
+
+Official-source scenes can use the new animated Primary Source Evidence Card. Enter the agency/source name, exact document or page title, publication date, official URL, and a short exact excerpt in the scene inspector; the renderer reveals the card with a smooth upward entrance and progress underline. Auto Edit assigns this treatment to official document/source scenes. All displayed source details are editor-entered and are not fetched, authenticated, or fact-checked by the studio. Confirm the URL, publication date, quotation, jurisdiction, and usage rights against the original source before publishing; do not use placeholder text as evidence.
