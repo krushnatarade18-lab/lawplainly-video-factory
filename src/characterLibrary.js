@@ -13,7 +13,9 @@ export function getCharacterProfile(text=''){
  const source=clean(text),role=ROLES.find(item=>item.match.test(source));
  if(!role)return null;
  const seed=hash(role.id),skin=['#a96f50','#d39a72','#edc5a0','#80543f'][seed%4],hair=['#211d1a','#4a3024','#292b32','#78604a'][(seed>>>3)%4],shirt=['#243a35','#35445c','#4d3d32','#263b50'][(seed>>>6)%4];
- return {id:'lp-'+role.id,role:role.id,label:role.label,wardrobe:role.wardrobe,setting:role.setting,artStyle:'original semi-realistic 2D editorial character, consistent recurring design, natural proportions, subtle facial shading, clean vector-painted finish',skinTone:skin,hairTone:hair,wardrobeColor:shirt,identityKey:'lawplainly-'+role.id};
+ const expression=/warning|risk|scam|fraud|danger|concern|problem|uncertain/i.test(source)?'concerned':/court|judge|ruling|statute|law|legal|official/i.test(source)?'serious':'confident';
+ const gesture=/\$\s?\d|\b\d+%|deadline|date|step|eligible|qualify|amount|number|figure/i.test(source)?'point':/explain|because|therefore|means|important|remember|understand/i.test(source)?'emphasis':'explain';
+ return {id:'lp-'+role.id,role:role.id,label:role.label,wardrobe:role.wardrobe,setting:role.setting,artStyle:'original semi-realistic 2D editorial character, consistent recurring design, natural proportions, subtle facial shading, clean vector-painted finish',skinTone:skin,hairTone:hair,wardrobeColor:shirt,identityKey:'lawplainly-'+role.id,expression,gesture};
 }
 export function buildCharacterBible(scenes=[]){
  const profiles=new Map();
