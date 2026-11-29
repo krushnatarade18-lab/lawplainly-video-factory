@@ -81,18 +81,19 @@ export function resolveCharacterMotionState(profile={},time=0){
  const t=Math.max(0,Number(time)||0);
  const gesture=['explain','point','emphasis','listen'].includes(profile.gesture)?profile.gesture:'explain';
  const expression=['neutral','concerned','confident','serious'].includes(profile.expression)?profile.expression:'neutral';
+ const intensity=Math.max(0,Math.min(1,Number.isFinite(Number(profile.motionIntensity))?Number(profile.motionIntensity):.65));
  const phase=(Math.sin(t*2.15)+1)/2;
  const blink=Math.abs(Math.sin(t*3.7+0.4))>.985;
  const speaking=profile.speaking===false?false:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
- return {gesture,expression,phase,blink,speaking,breath:Math.sin(t*2.4)*1.4};
+ return {gesture,expression,phase,blink,speaking,intensity,breath:Math.sin(t*2.4)*1.4*intensity,headTilt:Math.sin(t*1.15)*.012*intensity,shoulderSway:Math.sin(t*1.8)*2.2*intensity};
 }
 
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1){
  if(!profile)return;
  const palettes={attorney:['#293a4b','#c9a27b'],judge:['#191e25','#d5aa80'],official:['#243d59','#c58e6d'],'business-owner':['#4b5148','#b8795b'],worker:['#344c48','#a96f50'],family:['#344b60','#d39a72'],consumer:['#314c42','#edc5a0']};
  const [coat,defaultSkin]=palettes[profile.role]||palettes.consumer,skin=profile.skinTone||defaultSkin,cx=w*.78+Math.sin(t*1.1)*w*.005,cy=h*.56,unit=Math.min(w,h)*.0032;
- const motion=resolveCharacterMotionState(profile,t),gestureLift=motion.gesture==='listen'?0:motion.gesture==='point'?motion.phase*17:motion.gesture==='emphasis'?Math.sin(t*3.8)*11:Math.sin(t*2.2)*8;
- ctx.save();ctx.globalAlpha=.98;ctx.translate(cx,cy);ctx.scale(unit,unit);
+ const motion=resolveCharacterMotionState(profile,t),gestureLift=(motion.gesture==='listen'?0:motion.gesture==='point'?motion.phase*17:motion.gesture==='emphasis'?Math.sin(t*3.8)*11:Math.sin(t*2.2)*8)*motion.intensity;
+ ctx.save();ctx.globalAlpha=.98;ctx.translate(cx,cy+motion.shoulderSway);ctx.rotate(motion.headTilt);ctx.scale(unit,unit);
  // soft dimensional portrait stage
  ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=26/scale;ctx.shadowOffsetY=10/scale;
  ctx.fillStyle='rgba(4,28,22,.78)';roundedRect(ctx,-83,-128,166,260,20);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='rgba(210,226,204,.42)';ctx.lineWidth=1.5;ctx.stroke();
@@ -294,7 +295,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     ctx.fillStyle=referenceLook?'#e9c84b':'#dcae65';ctx.font='600 '+(18*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('LAWPLAINLY  /  DOCUMENTARY',64*scale,68*scale);
     ctx.fillStyle='#fff';ctx.font='700 '+(34*scale)+'px Arial';ctx.textAlign='left';const heading=String(scene.visual||'DOCUMENTARY SCENE').toUpperCase();ctx.fillText(heading.slice(0,54),64*scale,height*.72, width-128*scale);
     drawSceneOverlay(ctx,scene,local,width,height,scale);
-    if(scene.character)drawCharacterIllustration(ctx,scene.character,local,width,height,scale);
+    if(scene.character&&scene.characterVisible!==false){const character={...scene.character,gesture:scene.characterGesture||scene.character.gesture,expression:scene.characterExpression||scene.character.expression,motionIntensity:scene.characterMotionIntensity??scene.character.motionIntensity};drawCharacterIllustration(ctx,character,local,width,height,scale);}
     drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height,scale,local,scene.visualTreatment||'navy-editorial');
     ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=(16*scale)+'px Arial';ctx.fillText(String(title||'LAWPLAINLY').slice(0,72),64*scale,height-66*scale,width-128*scale);ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64*scale,height-34*scale);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(64*scale,height-18*scale,width-128*scale,4*scale);ctx.fillStyle='#dcae65';ctx.fillRect(64*scale,height-18*scale,(width-128*scale)*((elapsed+(performance.now()-started)/1000)/total),4*scale);
     if(previousFrame&&local<Math.min(.55/duration,.28)){
