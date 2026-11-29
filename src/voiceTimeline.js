@@ -39,7 +39,8 @@ export function buildVoiceTimeline(messages,scenes,gapSeconds=.16){
   }
   sampleCursor+=audio.length+gapSamples;
  }
- const totalDuration=samples.length/sampleRate,sceneWords=(scenes||[]).map(scene=>normalize(scene.narration));
+ const totalDuration=samples.length/sampleRate;let energy=0;for(let i=0;i<samples.length;i++)energy+=samples[i]*samples[i];const rms=samples.length?Math.sqrt(energy/samples.length):0;if(rms<0.0001)throw new Error('The generated voice audio is silent or too quiet. Retry voice generation before exporting.');
+ const sceneWords=(scenes||[]).map(scene=>normalize(scene.narration));
  const boundaries=[];let wordCursor=0;
  for(const tokens of sceneWords){
   let first=-1,last=-1;
@@ -72,5 +73,5 @@ export function buildVoiceTimeline(messages,scenes,gapSeconds=.16){
   timelineCursor+=duration;
   return next;
  });
- return {samples,sampleRate,blob:encodeMonoWav(samples,sampleRate),scenes:updated,duration:totalDuration,wordCount:words.length,visemeCount:visemes.length};
+ return {samples,sampleRate,blob:encodeMonoWav(samples,sampleRate),scenes:updated,duration:totalDuration,wordCount:words.length,visemeCount:visemes.length,audioRms:Number(rms.toFixed(6))};
 }
