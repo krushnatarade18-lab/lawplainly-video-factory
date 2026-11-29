@@ -62,4 +62,18 @@ test('manual scene overrides can select every supported gesture and expression',
  }
 });
 
-test('signature LawPlainly host keeps one recurring boss identity across every scene',()=>{\n const host=getHostCharacterProfile();\n assert.equal(host.role,'host');\n assert.equal(host.identityKey,'lawplainly-signature-host-v1');\n assert.equal(buildCharacterBible([{narration:'The IRS issued a notice.'}])[0].identityKey,host.identityKey);\n});\n\ntest('host mouth opening follows measured voice level instead of free-running when audio is measured',()=>{\n const quiet=resolveCharacterMotionState({speakingLevel:0},1);\n const loud=resolveCharacterMotionState({speakingLevel:.08},1);\n assert.equal(quiet.speaking,false);\n assert.equal(quiet.mouthOpen,0);\n assert.equal(loud.speaking,true);\n assert.ok(loud.mouthOpen>quiet.mouthOpen);\n});\n
+test('signature LawPlainly host keeps one recurring boss identity across every scene',()=>{
+ const host=getHostCharacterProfile();
+ assert.equal(host.role,'host');
+ assert.equal(host.identityKey,'lawplainly-signature-host-v1');
+ assert.equal(buildCharacterBible([{narration:'The IRS issued a notice.'}])[0].identityKey,host.identityKey);
+});
+
+test('host mouth opening follows measured voice level instead of free-running when audio is measured',()=>{
+ const quiet=resolveCharacterMotionState({speakingLevel:0},1);
+ const loud=resolveCharacterMotionState({speakingLevel:.08},1);
+ assert.equal(quiet.speaking,false);
+ assert.equal(quiet.mouthOpen,0);
+ assert.equal(loud.speaking,true);
+ assert.ok(loud.mouthOpen>quiet.mouthOpen);
+});
