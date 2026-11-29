@@ -162,3 +162,10 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 ## Animated legal case impact matrix
 - The `case-impact-matrix` overlay groups an editor-entered decision-impact summary into three audiences: individuals and families, businesses and employers, and government agencies. Each card can include a timing or condition note and reveals in sequence.
 - Useful for explaining who may be affected by a U.S. court decision, statute, regulation or settlement. The matrix does not predict individual outcomes or determine legal scope, exemptions, eligibility or effective dates. Verify each audience-specific impact against the controlling opinion, statute, regulation or official agency guidance; distinguish direct legal effects from possible downstream consequences.
+
+
+## Final narration and export preflight checks
+- Local Kokoro narration assembly now requires every scene word to align with generated word timestamps. A missing word stops timeline creation instead of silently shifting later scene boundaries.
+- The assembled speech audio is checked for near-silence before a WAV timeline is created. The timeline reports measured RMS, word count and viseme count for diagnostics.
+- Project preflight blocks unsupported voice/music/SFX gain values and negative audio trim points, and warns when captions exceed 110 characters for mobile viewing.
+- GitHub's deterministic QA render uses a test tone, not spoken narration. A passing CI render verifies the export pipeline and browser decoding; it does not certify Kokoro voice quality or the final editorial quality of a real video.
