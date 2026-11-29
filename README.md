@@ -140,3 +140,8 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 ## YouTube chapters with a separate source index
 - Each scene can carry a YouTube chapter title and a primary-source URL. In the Edit Timeline tab, choose **Export Chapters + Sources** to download a timestamp/title text file and, when URLs are supplied, a separate source-index text file.
 - The exporter orders chapters by scene start time and inserts a 00:00 Introduction when the first named chapter begins later. It warns when the draft does not meet common YouTube chapter requirements (at least three timestamps, timestamps at least 10 seconds apart, and sufficient duration after the last timestamp). Review the generated file and verify all timestamps/titles before pasting chapters into YouTube.
+
+
+## Animated U.S. court ruling breakdown
+- The `ruling-breakdown` scene overlay presents three editor-entered cards: the legal issue, the court's holding, and the practical impact. Cards reveal in sequence as the scene progresses; an optional vote or case-status label can be shown.
+- Designed for Supreme Court and other U.S. case explainers. The graphic does not read opinions, determine holdings, verify vote counts, or provide legal advice. Confirm the precise question presented, holding, disposition, vote and scope from the official opinion or docket before publishing. Distinguish a holding from dicta and from commentary about possible effects.
