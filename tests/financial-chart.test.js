@@ -4,7 +4,7 @@ import { resolveFinancialChartState } from '../src/render.js';
 
 test('financial chart scales bars to the largest absolute value',()=>{
  const state=resolveFinancialChartState(.5,[{label:'Premium',value:500},{label:'Limit',value:1000}]);
- assert.equal(state.items[1].barWidth,1);
+ assert.equal(state.items[1].barWidth,state.easedProgress);
  assert.ok(state.items[0].barWidth>0&&state.items[0].barWidth<1);
 });
 
