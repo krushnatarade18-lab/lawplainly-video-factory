@@ -309,9 +309,13 @@ function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1,progress=1,trea
  ctx.restore();
 }
 
+export function resolveSourceCardState(progress=0){
+ const p=clamp(Number(progress)||0,0,1),ease=1-Math.pow(1-p,3);
+ return {progress:p,ease,translateY:(1-ease)*42,opacity:ease,ruleWidth:ease};
+}
 function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
  const style=String(scene.overlayStyle||'none'),text=String(scene.overlayText||'').trim(),label=String(scene.overlayLabel||'LAWPLAINLY EXPLAINS').trim();
- if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote'].includes(style))return;
+ if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card'].includes(style))return;
  const t=clamp(progress/.18,0,1),ease=1-Math.pow(1-t,3),accent='#e0b46c',white='#f5f7fb',muted='#c1ccda';
  const extracted=(String(scene.narration||'').match(/\$[\d,]+(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?\b/)||[])[0];const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):style==='stat-card'?(extracted||String(scene.visual||'KEY FACT')):String(scene.visual||'DOCUMENTARY EXPLAINER'));
  ctx.save();ctx.globalAlpha=.97;ctx.textBaseline='middle';
@@ -332,6 +336,25 @@ function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
   ctx.fillStyle='rgba(5,12,22,.84)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,7*scale,ph);
   ctx.font='600 '+(15*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,48),x+26*scale,y+43*scale,pw-48*scale);
   ctx.font='700 '+(42*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(headline.slice(0,52),x+26*scale,y+ph-55*scale,pw-48*scale);
+ }else if(style==='source-card'){
+  const state=resolveSourceCardState(progress),x=w*.075,y=h*.16+state.translateY*scale,pw=w*.58,ph=h*.57;
+  const agency=String(scene.sourceAgency||'SOURCE PROVIDED BY EDITOR').trim().slice(0,64);
+  const title=String(scene.sourceTitle||'Official source title not entered').trim().slice(0,120);
+  const date=String(scene.sourceDate||'Publication date not entered').trim().slice(0,48);
+  const excerpt=String(scene.sourceExcerpt||'Add the exact verified passage in the scene inspector.').trim();
+  const url=String(scene.sourceUrl||'SOURCE URL NOT ENTERED').trim().slice(0,110);
+  ctx.save();ctx.globalAlpha=state.opacity;ctx.translate(0,0);
+  ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=28*scale;ctx.fillStyle='rgba(5,12,22,.96)';ctx.fillRect(x,y,pw,ph);ctx.shadowColor='transparent';
+  ctx.strokeStyle='rgba(224,180,108,.72)';ctx.lineWidth=2*scale;ctx.strokeRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,7*scale,ph);
+  ctx.font='700 '+(12*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText('PRIMARY SOURCE  /  EDITOR-ENTERED',x+28*scale,y+35*scale,pw-54*scale);
+  ctx.font='700 '+(25*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(agency,x+28*scale,y+78*scale,pw-54*scale);
+  ctx.font='600 '+(18*scale)+'px Arial';ctx.fillStyle=muted;ctx.fillText(title,x+28*scale,y+112*scale,pw-54*scale);
+  ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(x+28*scale,y+132*scale,pw-56*scale,1*scale);
+  ctx.font='italic '+(18*scale)+'px Georgia';ctx.fillStyle=white;const words=excerpt.split(/\\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>pw-60*scale&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);lines.slice(0,4).forEach((ln,i)=>ctx.fillText(ln,x+30*scale,y+(174+i*29)*scale,pw-60*scale));
+  ctx.font='600 '+(12*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(date,x+28*scale,y+ph-55*scale,pw-54*scale);
+  ctx.font='400 '+(10*scale)+'px Arial';ctx.fillStyle=muted;ctx.fillText(url,x+28*scale,y+ph-31*scale,pw-54*scale);
+  ctx.fillStyle='rgba(224,180,108,.24)';ctx.fillRect(x,y+ph-5*scale,pw,5*scale);ctx.fillStyle=accent;ctx.fillRect(x,y+ph-5*scale,pw*state.ruleWidth,5*scale);
+  ctx.restore();
  }else if(style==='key-quote'){
   const x=w*.13,y=h*.22,pw=w*.68,ph=h*.36;
   ctx.fillStyle='rgba(5,12,22,.86)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,7*scale,ph);
