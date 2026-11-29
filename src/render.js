@@ -350,7 +350,7 @@ function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
   ctx.font='700 '+(25*scale)+'px Arial';ctx.fillStyle=white;ctx.fillText(agency,x+28*scale,y+78*scale,pw-54*scale);
   ctx.font='600 '+(18*scale)+'px Arial';ctx.fillStyle=muted;ctx.fillText(title,x+28*scale,y+112*scale,pw-54*scale);
   ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(x+28*scale,y+132*scale,pw-56*scale,1*scale);
-  ctx.font='italic '+(18*scale)+'px Georgia';ctx.fillStyle=white;const words=excerpt.split(/\\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>pw-60*scale&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);lines.slice(0,4).forEach((ln,i)=>ctx.fillText(ln,x+30*scale,y+(174+i*29)*scale,pw-60*scale));
+  ctx.font='italic '+(18*scale)+'px Georgia';ctx.fillStyle=white;const words=excerpt.split(/\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>pw-60*scale&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);lines.slice(0,4).forEach((ln,i)=>ctx.fillText(ln,x+30*scale,y+(174+i*29)*scale,pw-60*scale));
   ctx.font='600 '+(12*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(date,x+28*scale,y+ph-55*scale,pw-54*scale);
   ctx.font='400 '+(10*scale)+'px Arial';ctx.fillStyle=muted;ctx.fillText(url,x+28*scale,y+ph-31*scale,pw-54*scale);
   ctx.fillStyle='rgba(224,180,108,.24)';ctx.fillRect(x,y+ph-5*scale,pw,5*scale);ctx.fillStyle=accent;ctx.fillRect(x,y+ph-5*scale,pw*state.ruleWidth,5*scale);
