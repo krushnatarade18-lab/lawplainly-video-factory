@@ -50,6 +50,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    characterMode:'signature-host',
    characterVisible:scene.characterVisible!==false,
    visualTreatment:referenceLook?'emerald-2.5d':'navy-editorial',
+   visualLayout:isSource?'document-focus':rule.visual.includes('DATA')?'split-right':rule.visual.includes('TIMELINE')?'split-left':'full-bleed',
    direction:referenceLook?direction+' Use a deep emerald technical-grid stage, layered paper/photo cutouts, dimensional drop shadows, gentle 2.5D parallax and kinetic type with restrained warm-yellow keyword highlights. Keep all factual documents authentic; label any designed prop as illustrative.':direction,
    motion,
    parallaxDepth:scene.parallaxDepth??(documentary?48:38),
