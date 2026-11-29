@@ -131,3 +131,12 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 ## Animated legal timeline / court-event timeline
 - Scene overlays now include an animated horizontal legal timeline for up to five editor-entered events. Enter one `date|event` pair per line and a short title; markers and labels reveal in the order entered as the scene plays.
 - Useful for Supreme Court case histories, agency announcements, publication dates, filing milestones and effective dates. The renderer does not sort, authenticate or verify chronology, dates, deadlines or legal effects. Keep events in the correct order and verify every entry against primary sources before publishing.
+
+
+## Animated primary-source evidence board
+- Add an `evidence-board` overlay to a scene and enter up to three rows as `claim|source name|URL`. Each evidence card reveals in sequence as the scene progresses; the source URL is shown as text in the video.
+- The board is an editorial layout, not a source-verification system. It does not open, authenticate, archive or fact-check URLs or claims. Confirm every statement against the original official source and ensure the linked source supports the exact claim.
+
+## YouTube chapters with a separate source index
+- Each scene can carry a YouTube chapter title and a primary-source URL. In the Edit Timeline tab, choose **Export Chapters + Sources** to download a timestamp/title text file and, when URLs are supplied, a separate source-index text file.
+- The exporter orders chapters by scene start time and inserts a 00:00 Introduction when the first named chapter begins later. It warns when the draft does not meet common YouTube chapter requirements (at least three timestamps, timestamps at least 10 seconds apart, and sufficient duration after the last timestamp). Review the generated file and verify all timestamps/titles before pasting chapters into YouTube.
