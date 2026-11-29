@@ -26,3 +26,8 @@ test('empty legal timeline has no active event',()=>{
  assert.equal(state.activeIndex,-1);
  assert.equal(state.revealCount,0);
 });
+
+test('legal timeline handles missing or non-array input safely',()=>{
+ assert.equal(resolveLegalTimelineState(.5).activeIndex,-1);
+ assert.equal(resolveLegalTimelineState(.5,{}).items.length,0);
+});
