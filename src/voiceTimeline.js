@@ -47,12 +47,12 @@ export function buildVoiceTimeline(messages,scenes,gapSeconds=.16){
    let found=-1;
    for(let i=wordCursor;i<Math.min(words.length,wordCursor+18);i++){if(words[i].normalized===token){found=i;break}}
    if(found<0){for(let i=wordCursor;i<words.length;i++){if(words[i].normalized===token){found=i;break}}}
-   if(found>=0){if(first<0)first=found;last=found;wordCursor=found+1}
+   if(found<0)throw new Error('Could not align the word "'+token+'" in scene '+(boundaries.length+1)+'. Regenerate the voiceover or check the scene narration.');
+   if(first<0)first=found;last=found;wordCursor=found+1;
   }
   boundaries.push({first,last});
  }
- const matched=boundaries.filter(x=>x.first>=0);
- if(!matched.length)throw new Error('Could not align generated speech timings with the scene narration.');
+ if(!boundaries.length||boundaries.some(x=>x.first<0))throw new Error('Could not align generated speech timings with every scene.');
  const starts=boundaries.map((item,index)=>{
   if(item.first>=0)return words[item.first].start;
   const previous=boundaries.slice(0,index).reverse().find(x=>x.last>=0);
