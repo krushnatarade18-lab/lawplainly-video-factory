@@ -74,3 +74,6 @@ This is an early local editing alpha, not a full nonlinear editor. The ChatGPT h
 
 - Latest production pass: Full HD canvas output, scene preview and source trims, source search links, animated editorial graphic placeholders, continuous looping music bed, per-scene audio source ranges, fade-tail handling and pre-download export review.
 - Build and real-device playback still require verification before treating this as production-ready. Browser recording may produce WebM rather than MP4 depending on device codec support.
+
+
+- Manual character performance controls: each scene can show/hide its recurring 2D character, override the automatic gesture and expression, and tune motion intensity. These overrides are stored in the editable scene project and applied by the local renderer. Character animation remains procedural 2D illustration; it is not a rigged skeletal animation or phoneme-accurate lip-sync.
