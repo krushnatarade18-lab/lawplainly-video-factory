@@ -76,6 +76,23 @@ export function createDemoProject(){
  return {isDemo:true,project:'LawPlainly — Self-contained 61-second Demo',script:DEMO_SCRIPT,style:'Premium American legal documentary · deep emerald-green technical grid · layered 2.5D paper/photo cutouts · dimensional shadows and parallax · kinetic typography with warm-yellow highlights · continuous narration and restrained score.',scenes,assets};
 }
 export async function ensureDemoMedia(scenes,onProgress=()=>{}){
+ if(new URLSearchParams(window.location.search).get('e2e')==='1'){
+  const duration=Math.max(1,(scenes||[]).reduce((sum,scene)=>sum+Math.max(0,Number(scene.duration)||0),0));
+  const sampleRate=24000,samples=new Float32Array(Math.ceil(sampleRate*duration));
+  for(let i=0;i<samples.length;i++){
+   const t=i/sampleRate,envelope=Math.min(1,t/0.35,(duration-t)/0.6);
+   const pulse=.72+.28*Math.sin(2*Math.PI*.8*t);
+   samples[i]=envelope*pulse*(.055*Math.sin(2*Math.PI*220*t)+.018*Math.sin(2*Math.PI*330*t));
+  }
+  const qaVoice=pcmToWav(samples,sampleRate);
+  for(let i=0;i<(scenes||[]).length;i++)demoBlobs.set('demo-visual-'+(i+1),visualSvg(scenes[i],i));
+  demoBlobs.set('demo-voice',qaVoice);
+  const musicResponse=await fetch((import.meta.env?.BASE_URL||'/')+'demo-assets/music.wav');
+  if(!musicResponse.ok)throw new Error('Built-in demo music is missing.');
+  demoBlobs.set('demo-music',await musicResponse.blob());
+  onProgress(1);
+  return {qaFixture:true,voiceDuration:duration,voiceSize:qaVoice.size,scenes,wordCount:0,visemeCount:0,speakingRateWpm:0};
+ }
  const base=import.meta.env?.BASE_URL||'/';
  const response=await fetch(base+'demo-assets/music.wav');
  if(!response.ok)throw new Error('Built-in demo music is missing.');
