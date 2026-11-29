@@ -14,7 +14,7 @@ export async function generateLocalNeuralVoice(text,scenes,onProgress=()=>{}){
    transformersModule:localAsset('transformers.min.js'),
    dictionaryURL:localAsset('dictionaries/'),
    model:'onnx-community/Kokoro-82M-v1.0-ONNX-timestamped',
-   dtypeWebgpu:'fp16',
+   dtypeWebgpu:'fp32',
    dtypeWasm:'q4',
    languages:['en-us'],
    voices:['am_michael'],
