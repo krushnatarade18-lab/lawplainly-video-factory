@@ -296,8 +296,8 @@ function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1,progress=1,trea
  if(line.length)lines.push(line);
  const lineH=font*1.25,blockH=lines.length*lineH,pad=22;
  const y=position==='top'?h*.16+blockH/2:position==='middle'?h/2:h*.80-blockH/2;
- const widest=Math.min(w*.9,Math.max(...lines.map(items=>ctx.measureText(items.join(' ')).width))+pad*2);
- const reference=treatment==='emerald-2.5d';const motion=getCaptionMotionState(progress);ctx.globalAlpha*=motion.opacity;ctx.translate(w/2,y+motion.offsetY);ctx.scale(motion.scale,motion.scale);ctx.translate(-w/2,-y);ctx.fillStyle='rgba(3,8,15,.88)';roundedRect(ctx,(w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad,8*scale);ctx.fill();ctx.fillStyle='rgba(220,174,101,.9)';ctx.fillRect((w-widest)/2,y-blockH/2-pad/2,Math.max(4,widest*clamp(progress/.14,0,1)),3*scale);
+ const widest=Math.min(w*.98,Math.max(...lines.map(items=>ctx.measureText(items.join(' ')).width))+pad*2);
+ const reference=treatment==='emerald-2.5d';const motion=getCaptionMotionState(progress);ctx.globalAlpha*=motion.opacity;ctx.translate(w/2,y+motion.offsetY);ctx.scale(motion.scale,motion.scale);ctx.translate(-w/2,-y);ctx.fillStyle='rgba(3,8,15,.97)';roundedRect(ctx,(w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad,8*scale);ctx.fill();ctx.fillStyle='rgba(220,174,101,.9)';ctx.fillRect((w-widest)/2,y-blockH/2-pad/2,Math.max(4,widest*clamp(progress/.14,0,1)),3*scale);
  const activeIndex=getCaptionWordIndex(words.join(' '),progress);let wordIndex=0;
  lines.forEach((items,row)=>{
   const widths=items.map(word=>ctx.measureText(word).width),spaces=ctx.measureText(' ').width;
