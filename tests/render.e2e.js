@@ -37,6 +37,22 @@ try{
   v.pause();await ctx.close();return peak;
  });
  if(rms<0.0001)throw new Error('Decoded exported video audio was silent (RMS '+rms+').');
+ // Mobile release smoke test: verify the export controls remain usable on a phone-sized viewport.
+ await page.setViewportSize({width:390,height:844});
+ await page.waitForTimeout(150);
+ const mobile=await page.evaluate(()=>{
+  const qa=document.querySelector('.render-range .qa-button');
+  const range=document.querySelector('.render-range');
+  return {
+   viewportWidth:window.innerWidth,
+   documentWidth:document.documentElement.scrollWidth,
+   qaVisible:!!qa&&qa.getBoundingClientRect().width>0&&getComputedStyle(qa).display!=='none',
+   rangeWidth:range?.getBoundingClientRect().width||0
+  };
+ });
+ if(!mobile.qaVisible)throw new Error('Mobile export QA control is not visible at 390px viewport width.');
+ if(mobile.documentWidth>mobile.viewportWidth+2)throw new Error('Mobile layout has horizontal overflow: '+mobile.documentWidth+'px document for '+mobile.viewportWidth+'px viewport.');
+ if(mobile.rangeWidth>mobile.viewportWidth+2)throw new Error('Mobile export controls exceed the viewport width.');
  if(pageErrors.length)throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
  const sample=await video.evaluate(async v=>{const blob=await fetch(v.src).then(r=>r.blob());const base64=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(blob)});return {base64,type:blob.type}});
  const extension=sample.type.includes('mp4')?'mp4':'webm';
