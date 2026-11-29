@@ -77,10 +77,21 @@ function drawReferenceMotionPack(ctx,scene,t,w,h,scale=1){
  ctx.restore();
  for(let i=0;i<3;i++){const phase=(t*1.3+i*.34)%1,px=w*(.48+i*.055)+Math.sin(t*2+i)*8*scale,py=h*(.76-phase*.16);ctx.save();ctx.globalAlpha=.22+(1-phase)*.28;ctx.translate(px,py);ctx.rotate((i-1)*.12+Math.sin(t*2+i)*.025);ctx.fillStyle=i===1?'#e9c84b':'#dfe9dd';ctx.fillRect(-20*scale,-13*scale,40*scale,26*scale);ctx.fillStyle='#284334';ctx.fillRect(-13*scale,-5*scale,26*scale,2*scale);ctx.fillRect(-13*scale,1*scale,19*scale,2*scale);ctx.restore()}
 }
+export function resolveCharacterMotionState(profile={},time=0){
+ const t=Math.max(0,Number(time)||0);
+ const gesture=['explain','point','emphasis','listen'].includes(profile.gesture)?profile.gesture:'explain';
+ const expression=['neutral','concerned','confident','serious'].includes(profile.expression)?profile.expression:'neutral';
+ const phase=(Math.sin(t*2.15)+1)/2;
+ const blink=Math.abs(Math.sin(t*3.7+0.4))>.985;
+ const speaking=profile.speaking===false?false:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
+ return {gesture,expression,phase,blink,speaking,breath:Math.sin(t*2.4)*1.4};
+}
+
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1){
  if(!profile)return;
  const palettes={attorney:['#293a4b','#c9a27b'],judge:['#191e25','#d5aa80'],official:['#243d59','#c58e6d'],'business-owner':['#4b5148','#b8795b'],worker:['#344c48','#a96f50'],family:['#344b60','#d39a72'],consumer:['#314c42','#edc5a0']};
- const [coat,defaultSkin]=palettes[profile.role]||palettes.consumer,skin=profile.skinTone||defaultSkin,cx=w*.78+Math.sin(t*2)*w*.008,cy=h*.56,unit=Math.min(w,h)*.0032;
+ const [coat,defaultSkin]=palettes[profile.role]||palettes.consumer,skin=profile.skinTone||defaultSkin,cx=w*.78+Math.sin(t*1.1)*w*.005,cy=h*.56,unit=Math.min(w,h)*.0032;
+ const motion=resolveCharacterMotionState(profile,t),gestureLift=motion.gesture==='listen'?0:motion.gesture==='point'?motion.phase*17:motion.gesture==='emphasis'?Math.sin(t*3.8)*11:Math.sin(t*2.2)*8;
  ctx.save();ctx.globalAlpha=.98;ctx.translate(cx,cy);ctx.scale(unit,unit);
  // soft dimensional portrait stage
  ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=26/scale;ctx.shadowOffsetY=10/scale;
@@ -88,21 +99,40 @@ function drawCharacterIllustration(ctx,profile,t,w,h,scale=1){
  // torso with gently shaded clothing
  ctx.fillStyle=profile.wardrobeColor||coat;ctx.beginPath();ctx.moveTo(-66,118);ctx.quadraticCurveTo(-60,34,-28,25);ctx.lineTo(28,25);ctx.quadraticCurveTo(60,34,66,118);ctx.closePath();ctx.fill();
  const cloth=ctx.createLinearGradient(-60,30,60,120);cloth.addColorStop(0,'rgba(255,255,255,.16)');cloth.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=cloth;ctx.fill();
+ // Animated arms remain inside the portrait stage and use restrained presenter gestures.
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=profile.wardrobeColor||coat;ctx.lineWidth=17;
+ ctx.beginPath();ctx.moveTo(-45,48);ctx.quadraticCurveTo(-64,64,-53,100);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(45,48);
+ if(motion.gesture==='point'){ctx.quadraticCurveTo(66,35-gestureLift,65,8-gestureLift)}
+ else if(motion.gesture==='listen'){ctx.quadraticCurveTo(62,68,48,93)}
+ else{ctx.quadraticCurveTo(64,47-gestureLift,57,78-gestureLift)}
+ ctx.stroke();
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-53,101,8,0,Math.PI*2);ctx.fill();
+ const handY=motion.gesture==='listen'?91:motion.gesture==='point'?8-gestureLift:78-gestureLift;
+ ctx.beginPath();ctx.arc(motion.gesture==='point'?65:57,handY,8,0,Math.PI*2);ctx.fill();
+ if(motion.gesture==='point'){ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(65,handY);ctx.lineTo(74,handY-17);ctx.stroke()}
  // neck and face
  ctx.fillStyle=skin;ctx.fillRect(-12,7,24,27);ctx.beginPath();ctx.ellipse(0,-35,37,48,0,0,Math.PI*2);ctx.fill();
  const faceShade=ctx.createLinearGradient(-35,-35,35,-5);faceShade.addColorStop(0,'rgba(255,255,255,.18)');faceShade.addColorStop(1,'rgba(52,28,20,.18)');ctx.fillStyle=faceShade;ctx.beginPath();ctx.ellipse(0,-35,37,48,0,0,Math.PI*2);ctx.fill();
  // hair silhouette and simple, non-photoreal facial details
  ctx.fillStyle=profile.hairTone||'#29231f';ctx.beginPath();ctx.ellipse(0,-67,38,20,0,Math.PI,Math.PI*2);ctx.lineTo(37,-42);ctx.quadraticCurveTo(23,-55,12,-57);ctx.quadraticCurveTo(-8,-49,-36,-39);ctx.closePath();ctx.fill();
- const blink=Math.abs(Math.sin(t*10.5))>.975;
+ const blink=motion.blink;
  ctx.fillStyle='rgba(30,27,24,.82)';ctx.beginPath();if(blink){ctx.fillRect(-17,-34,8,2);ctx.fillRect(9,-34,8,2)}else{ctx.ellipse(-13,-34,3,2.5,0,0,Math.PI*2);ctx.ellipse(13,-34,3,2.5,0,0,Math.PI*2)}ctx.fill();
- const speaking=Math.sin(t*42)>.25;ctx.fillStyle='rgba(90,47,38,.9)';ctx.beginPath();if(speaking)ctx.ellipse(0,-11,4.5,5.5,0,0,Math.PI*2);else{ctx.moveTo(-7,-12);ctx.quadraticCurveTo(0,-8,8,-12);ctx.lineWidth=2.2;ctx.strokeStyle='rgba(90,47,38,.75)';ctx.stroke()}ctx.fill();
- // restrained breathing and shoulder movement keeps the portrait from feeling static
- ctx.strokeStyle='rgba(225,236,223,.16)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-48,86+Math.sin(t*6)*1.5);ctx.quadraticCurveTo(0,76+Math.sin(t*6)*1.5,48,86+Math.sin(t*6)*1.5);ctx.stroke();
+ // Expression presets adjust brows and mouth without changing character identity.
+ const browY=motion.expression==='concerned'?-45:motion.expression==='confident'?-40:-43;
+ ctx.strokeStyle='#3a2b25';ctx.lineWidth=3;ctx.beginPath();
+ ctx.moveTo(-19,browY);ctx.lineTo(-7,browY+(motion.expression==='concerned'?4:0));
+ ctx.moveTo(7,browY+(motion.expression==='concerned'?4:0));ctx.lineTo(19,browY);ctx.stroke();
+ if(motion.expression==='serious'){ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.stroke()}
+ else if(motion.speaking){ctx.fillStyle='rgba(90,47,38,.9)';ctx.beginPath();ctx.ellipse(0,-11,4.2,3.2+Math.abs(Math.sin(t*8))*3,0,0,Math.PI*2);ctx.fill()}
+ else{ctx.beginPath();ctx.moveTo(-7,-12);ctx.quadraticCurveTo(0,motion.expression==='concerned'?-8:-7,8,-12);ctx.stroke()}
+ // Restrained breathing and shoulder movement.
+ ctx.strokeStyle='rgba(225,236,223,.16)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-48,86+motion.breath);ctx.quadraticCurveTo(0,76+motion.breath,48,86+motion.breath);ctx.stroke();
  if(profile.role==='judge'){ctx.fillStyle='#20242a';ctx.beginPath();ctx.moveTo(-42,-53);ctx.lineTo(-31,-78);ctx.lineTo(31,-78);ctx.lineTo(42,-53);ctx.closePath();ctx.fill()}
  if(profile.role==='attorney'||profile.role==='official'){ctx.fillStyle='#e8e4d9';ctx.beginPath();ctx.moveTo(-12,28);ctx.lineTo(0,45);ctx.lineTo(12,28);ctx.fill();ctx.fillStyle='#d4b35d';ctx.fillRect(-3,44,6,32)}
  ctx.restore();
  // lower third label
- ctx.save();ctx.font='700 '+(13*scale)+'px Arial';ctx.fillStyle='#e9c84b';ctx.fillText(profile.label.toUpperCase(),w*.66,h*.82,w*.28);ctx.fillStyle='rgba(238,244,235,.7)';ctx.font=(10*scale)+'px Arial';ctx.fillText('ILLUSTRATIVE CHARACTER',w*.66,h*.85,w*.28);ctx.restore();
+ ctx.save();ctx.font='700 '+(13*scale)+'px Arial';ctx.fillStyle='#e9c84b';ctx.fillText(String(profile.label||profile.role||'PRESENTER').toUpperCase(),w*.66,h*.82,w*.28);ctx.fillStyle='rgba(238,244,235,.7)';ctx.font=(10*scale)+'px Arial';ctx.fillText('ILLUSTRATIVE CHARACTER',w*.66,h*.85,w*.28);ctx.restore();
 }
 function drawReferenceGraphic(ctx,scene,t,w,h,scale=1){
  const type=String(scene.visual||'').toLowerCase(),accent='#e9c84b',paper='#e8e3d5',dark='#17221d',ease=t*t*(3-2*t);
