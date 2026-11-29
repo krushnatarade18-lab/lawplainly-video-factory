@@ -378,10 +378,10 @@ function drawLegalDocument(ctx,scene,progress,w,h,scale=1){
  ctx.restore();
 }
 export function resolveLegalTimelineState(progress=0,events=[]){
- const p=clamp(Number(progress)||0,0,1),items=(Array.isArray(events)?events:[]).slice(0,5).map((event,index)=>({
+ const source=Array.isArray(events)?events:[],p=clamp(Number(progress)||0,0,1),items=source.slice(0,5).map((event,index)=>({
   date:String(event?.date||'Date '+(index+1)).trim().slice(0,22),
   label:String(event?.label||'Event '+(index+1)).trim().slice(0,72),
-  position:(index+.5)/Math.max(1,Math.min(5,events.length))
+  position:(index+.5)/Math.max(1,Math.min(5,source.length))
  }));
  const revealCount=Math.ceil(p*items.length);
  return {progress:p,items:items.map((item,index)=>({...item,revealed:index<revealCount,active:index===Math.min(items.length-1,Math.floor(p*items.length))&&items.length>0})),revealCount,activeIndex:items.length?Math.min(items.length-1,Math.floor(p*items.length)):-1};
