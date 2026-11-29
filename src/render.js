@@ -126,58 +126,87 @@ export function resolveCharacterMotionState(profile={},time=0){
 
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1,parallax={}){
  if(!profile)return;
- const palettes={host:['#172b46','#c58e6d'],attorney:['#293a4b','#c9a27b'],judge:['#191e25','#d5aa80'],official:['#243d59','#c58e6d'],'business-owner':['#4b5148','#b8795b'],worker:['#344c48','#a96f50'],family:['#344b60','#d39a72'],consumer:['#314c42','#edc5a0']};
- const [coat,defaultSkin]=palettes[profile.role]||palettes.consumer,skin=profile.skinTone||defaultSkin,cx=w*.78+Math.sin(t*1.1)*w*.005+(parallax.x||0),cy=h*.56+(parallax.y||0),unit=Math.min(w,h)*.0032;
- const motion=resolveCharacterMotionState(profile,t),gestureLift=(motion.gesture==='listen'?0:motion.gesture==='point'?motion.phase*17:motion.gesture==='emphasis'?Math.sin(t*3.8)*11:Math.sin(t*2.2)*8)*motion.intensity;
- ctx.save();ctx.globalAlpha=.98;ctx.translate(cx,cy+motion.shoulderSway);ctx.rotate(motion.headTilt);ctx.scale(unit*(parallax.scale||1),unit*(parallax.scale||1));
- // soft dimensional portrait stage
- ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=26/scale;ctx.shadowOffsetY=10/scale;
- ctx.fillStyle='rgba(4,28,22,.78)';roundedRect(ctx,-83,-128,166,260,20);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='rgba(210,226,204,.42)';ctx.lineWidth=1.5;ctx.stroke();
- if(profile.role==='host'){const halo=ctx.createRadialGradient(0,-40,8,0,-40,92);halo.addColorStop(0,'rgba(219,180,103,.22)');halo.addColorStop(1,'rgba(219,180,103,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,-40,92,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(225,190,119,.34)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-40,57,Math.PI*1.12,Math.PI*1.88);ctx.stroke();}
- // torso with gently shaded clothing
- ctx.fillStyle=profile.wardrobeColor||coat;ctx.beginPath();ctx.moveTo(-66,118);ctx.quadraticCurveTo(-60,34,-28,25);ctx.lineTo(28,25);ctx.quadraticCurveTo(60,34,66,118);ctx.closePath();ctx.fill();
- const cloth=ctx.createLinearGradient(-60,30,60,120);cloth.addColorStop(0,'rgba(255,255,255,.16)');cloth.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=cloth;ctx.fill();
- // Animated arms remain inside the portrait stage and use restrained presenter gestures.
- ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=profile.wardrobeColor||coat;ctx.lineWidth=17;
- ctx.beginPath();ctx.moveTo(-45,48);ctx.quadraticCurveTo(-64,64,-53,100);ctx.stroke();
- ctx.beginPath();ctx.moveTo(45,48);
- if(motion.gesture==='point'){ctx.quadraticCurveTo(66,35-gestureLift,65,8-gestureLift)}
- else if(motion.gesture==='listen'){ctx.quadraticCurveTo(62,68,48,93)}
- else{ctx.quadraticCurveTo(64,47-gestureLift,57,78-gestureLift)}
- ctx.stroke();
- ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-53,101,8,0,Math.PI*2);ctx.fill();
- const handY=motion.gesture==='listen'?91:motion.gesture==='point'?8-gestureLift:78-gestureLift;
- ctx.beginPath();ctx.arc(motion.gesture==='point'?65:57,handY,8,0,Math.PI*2);ctx.fill();
- if(motion.gesture==='point'){ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(65,handY);ctx.lineTo(74,handY-17);ctx.stroke()}
- // neck and face
- ctx.fillStyle=skin;ctx.fillRect(-12,7,24,27);ctx.beginPath();ctx.ellipse(0,-35,37,48,0,0,Math.PI*2);ctx.fill();
- const faceShade=ctx.createLinearGradient(-35,-35,35,-5);faceShade.addColorStop(0,'rgba(255,255,255,.18)');faceShade.addColorStop(1,'rgba(52,28,20,.18)');ctx.fillStyle=faceShade;ctx.beginPath();ctx.ellipse(0,-35,37,48,0,0,Math.PI*2);ctx.fill();
- // hair silhouette and simple, non-photoreal facial details
- ctx.fillStyle=profile.hairTone||'#29231f';ctx.beginPath();ctx.ellipse(0,-67,38,20,0,Math.PI,Math.PI*2);ctx.lineTo(37,-42);ctx.quadraticCurveTo(23,-55,12,-57);ctx.quadraticCurveTo(-8,-49,-36,-39);ctx.closePath();ctx.fill();
- const blink=motion.blink;
- ctx.fillStyle='rgba(30,27,24,.82)';ctx.beginPath();if(blink){ctx.fillRect(-17,-34,8,2);ctx.fillRect(9,-34,8,2)}else{ctx.ellipse(-13,-34,3,2.5,0,0,Math.PI*2);ctx.ellipse(13,-34,3,2.5,0,0,Math.PI*2)}ctx.fill();
- if(profile.role==='host'){ctx.strokeStyle='#d7bd83';ctx.lineWidth=2;roundedRect(ctx,-25,-43,22,17,5);ctx.stroke();roundedRect(ctx,3,-43,22,17,5);ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-35);ctx.lineTo(3,-35);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-20,-40);ctx.lineTo(-12,-40);ctx.moveTo(8,-40);ctx.lineTo(16,-40);ctx.stroke();ctx.fillStyle='rgba(90,59,45,.28)';ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(-2,-18);ctx.lineTo(3,-18);ctx.fill();}
- // Expression presets adjust brows and mouth without changing character identity.
- const browY=motion.expression==='concerned'?-45:motion.expression==='confident'?-40:-43;
- ctx.strokeStyle='#3a2b25';ctx.lineWidth=3;ctx.beginPath();
- ctx.moveTo(-19,browY);ctx.lineTo(-7,browY+(motion.expression==='concerned'?4:0));
- ctx.moveTo(7,browY+(motion.expression==='concerned'?4:0));ctx.lineTo(19,browY);ctx.stroke();
- if(motion.expression==='serious'){ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.stroke()}
- else if(motion.speaking){ctx.fillStyle='rgba(75,35,31,.96)';ctx.beginPath();ctx.ellipse(0,-11,4.4*motion.mouthWidth,1.2+motion.mouthOpen*5.8,0,0,Math.PI*2);ctx.fill();if(motion.mouthOpen>.18){ctx.fillStyle='rgba(248,226,211,.92)';ctx.fillRect(-2.5*motion.mouthWidth,-12.2,5*motion.mouthWidth,1.2);ctx.fillStyle='rgba(35,18,17,.65)';ctx.beginPath();ctx.ellipse(0,-9.2,2.3*motion.mouthWidth,Math.max(.4,motion.mouthOpen*2.2),0,0,Math.PI*2);ctx.fill()}}
- else{ctx.beginPath();ctx.moveTo(-7,-12);ctx.quadraticCurveTo(0,motion.expression==='concerned'?-8:-7,8,-12);ctx.stroke()}
- // Restrained breathing and shoulder movement.
- ctx.strokeStyle='rgba(225,236,223,.16)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-48,86+motion.breath);ctx.quadraticCurveTo(0,76+motion.breath,48,86+motion.breath);ctx.stroke();
+ const palettes={host:['#172b46','#bd8463'],attorney:['#293a4b','#c9a27b'],judge:['#191e25','#d5aa80'],official:['#243d59','#c58e6d'],'business-owner':['#4b5148','#b8795b'],worker:['#344c48','#a96f50'],family:['#344b60','#d39a72'],consumer:['#314c42','#edc5a0']};
+ const [coat,defaultSkin]=palettes[profile.role]||palettes.consumer,skin=profile.skinTone||defaultSkin,cx=w*.78+Math.sin(t*.55)*w*.003+(parallax.x||0),cy=h*.56+(parallax.y||0),unit=Math.min(w,h)*.0032;
+ const motion=resolveCharacterMotionState(profile,t),gestureLift=(motion.gesture==='listen'?0:motion.gesture==='point'?motion.phase*15:motion.gesture==='emphasis'?Math.sin(t*2.8)*8:Math.sin(t*1.7)*5)*motion.intensity;
+ ctx.save();ctx.globalAlpha=.99;ctx.translate(cx,cy+motion.shoulderSway);ctx.scale(unit*(parallax.scale||1),unit*(parallax.scale||1));
+ // Studio rim light and a soft, dimensional portrait stage.
+ ctx.shadowColor='rgba(0,0,0,.48)';ctx.shadowBlur=25/scale;ctx.shadowOffsetY=12/scale;
+ ctx.fillStyle='rgba(4,18,27,.82)';roundedRect(ctx,-86,-132,172,266,22);ctx.fill();ctx.shadowColor='transparent';
+ const stage=ctx.createLinearGradient(-85,-130,85,132);stage.addColorStop(0,'rgba(255,255,255,.12)');stage.addColorStop(.45,'rgba(255,255,255,.015)');stage.addColorStop(1,'rgba(0,0,0,.24)');ctx.fillStyle=stage;roundedRect(ctx,-85,-131,170,264,21);ctx.fill();
+ ctx.strokeStyle='rgba(219,190,133,.38)';ctx.lineWidth=1.1;roundedRect(ctx,-85,-131,170,264,21);ctx.stroke();
+ if(profile.role==='host'){const halo=ctx.createRadialGradient(0,-48,8,0,-48,100);halo.addColorStop(0,'rgba(222,185,116,.24)');halo.addColorStop(1,'rgba(222,185,116,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,-48,100,0,Math.PI*2);ctx.fill();}
+ // Tailored jacket with directional fabric shading and shoulder volume.
+ const jacket=ctx.createLinearGradient(-72,22,72,122);jacket.addColorStop(0,'#31445d');jacket.addColorStop(.42,profile.wardrobeColor||coat);jacket.addColorStop(1,'#0c1828');
+ ctx.fillStyle=jacket;ctx.beginPath();ctx.moveTo(-68,119);ctx.quadraticCurveTo(-65,47,-34,24);ctx.quadraticCurveTo(0,15,34,24);ctx.quadraticCurveTo(65,47,68,119);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(220,229,239,.18)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-61,111);ctx.quadraticCurveTo(-52,51,-27,31);ctx.moveTo(61,111);ctx.quadraticCurveTo(52,51,27,31);ctx.stroke();
+ // Arms use tapered-looking layered strokes and soft sleeve highlights.
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#101d2d';ctx.lineWidth=20;
+ ctx.beginPath();ctx.moveTo(-45,48);ctx.quadraticCurveTo(-65,67,-54,101);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(45,48);if(motion.gesture==='point')ctx.quadraticCurveTo(67,35-gestureLift,65,9-gestureLift);else if(motion.gesture==='listen')ctx.quadraticCurveTo(62,68,48,93);else ctx.quadraticCurveTo(64,47-gestureLift,57,78-gestureLift);ctx.stroke();
+ ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-48,53);ctx.quadraticCurveTo(-58,72,-52,92);ctx.moveTo(48,52);ctx.quadraticCurveTo(58,49-gestureLift,59,74-gestureLift);ctx.stroke();
+ // Hands and finger silhouette.
+ const handGrad=ctx.createLinearGradient(-8,0,8,16);handGrad.addColorStop(0,'#e0ae8b');handGrad.addColorStop(1,skin);ctx.fillStyle=handGrad;ctx.beginPath();ctx.ellipse(-54,102,8,10,-.15,0,Math.PI*2);ctx.fill();
+ const handX=motion.gesture==='point'?65:57,handY=motion.gesture==='listen'?91:motion.gesture==='point'?9-gestureLift:78-gestureLift;
+ ctx.beginPath();ctx.ellipse(handX,handY,8,10,.1,0,Math.PI*2);ctx.fill();
+ if(motion.gesture==='point'){ctx.strokeStyle=skin;ctx.lineWidth=5.5;ctx.beginPath();ctx.moveTo(65,handY-3);ctx.quadraticCurveTo(70,handY-13,74,handY-18);ctx.stroke();ctx.beginPath();ctx.moveTo(62,handY+1);ctx.lineTo(57,handY-3);ctx.stroke()}
+ // Shirt, tie, lapels and pocket square sit above the torso.
  if(profile.role==='host'){
-  // Signature host tailoring: crisp jacket lapels, bright shirt, gold tie and pocket square.
-  ctx.fillStyle='#e8e4d9';ctx.beginPath();ctx.moveTo(-20,27);ctx.lineTo(-3,42);ctx.lineTo(-13,91);ctx.lineTo(-39,49);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(20,27);ctx.lineTo(3,42);ctx.lineTo(13,91);ctx.lineTo(39,49);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#d9b35d';ctx.beginPath();ctx.moveTo(-5,42);ctx.lineTo(5,42);ctx.lineTo(7,76);ctx.lineTo(0,85);ctx.lineTo(-7,76);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#f0d28d';ctx.fillRect(27,48,8,3);
+  const shirt=ctx.createLinearGradient(-20,25,20,104);shirt.addColorStop(0,'#fffdf5');shirt.addColorStop(1,'#c9c7c0');ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(-22,27);ctx.lineTo(0,45);ctx.lineTo(22,27);ctx.lineTo(13,111);ctx.lineTo(-13,111);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d9b35d';ctx.beginPath();ctx.moveTo(-5,42);ctx.lineTo(5,42);ctx.lineTo(8,77);ctx.lineTo(0,88);ctx.lineTo(-8,77);ctx.closePath();ctx.fill();ctx.fillStyle='#f5d997';ctx.fillRect(-2,47,1.4,26);
+  ctx.fillStyle='#e8e4d9';ctx.beginPath();ctx.moveTo(-23,26);ctx.lineTo(-4,42);ctx.lineTo(-15,94);ctx.lineTo(-43,49);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(23,26);ctx.lineTo(4,42);ctx.lineTo(15,94);ctx.lineTo(43,49);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(22,34,49,.5)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-23,27);ctx.lineTo(-4,42);ctx.lineTo(-15,94);ctx.moveTo(23,27);ctx.lineTo(4,42);ctx.lineTo(15,94);ctx.stroke();
+  ctx.fillStyle='#f0d28d';ctx.beginPath();ctx.moveTo(28,49);ctx.lineTo(38,50);ctx.lineTo(34,58);ctx.closePath();ctx.fill();
+ }else{
+  ctx.fillStyle='#e8e4d9';ctx.beginPath();ctx.moveTo(-14,27);ctx.lineTo(0,43);ctx.lineTo(14,27);ctx.fill();
+  ctx.fillStyle='#d4b35d';ctx.fillRect(-3,43,6,33);
  }
- if(profile.role==='judge'){ctx.fillStyle='#20242a';ctx.beginPath();ctx.moveTo(-42,-53);ctx.lineTo(-31,-78);ctx.lineTo(31,-78);ctx.lineTo(42,-53);ctx.closePath();ctx.fill()}
- if(profile.role==='host'||profile.role==='attorney'||profile.role==='official'){ctx.fillStyle='#e8e4d9';ctx.beginPath();ctx.moveTo(-12,28);ctx.lineTo(0,45);ctx.lineTo(12,28);ctx.fill();ctx.fillStyle='#d4b35d';ctx.fillRect(-3,44,6,32)}
+ // Neck and head are animated independently from the shoulders.
+ ctx.save();ctx.translate(0,-31);ctx.rotate(motion.headTilt*1.8);ctx.translate(0,31);
+ const neck=ctx.createLinearGradient(-14,0,14,0);neck.addColorStop(0,'#81553f');neck.addColorStop(.45,skin);neck.addColorStop(1,'#7b4e3b');ctx.fillStyle=neck;ctx.fillRect(-13,4,26,31);
+ const faceGrad=ctx.createRadialGradient(-12,-56,8,2,-35,57);faceGrad.addColorStop(0,'#f1c3a0');faceGrad.addColorStop(.46,skin);faceGrad.addColorStop(1,'#80523f');
+ ctx.fillStyle=faceGrad;ctx.beginPath();ctx.moveTo(-35,-69);ctx.quadraticCurveTo(-42,-52,-36,-20);ctx.quadraticCurveTo(-30,8,0,13);ctx.quadraticCurveTo(30,8,36,-20);ctx.quadraticCurveTo(42,-52,35,-69);ctx.quadraticCurveTo(19,-88,0,-85);ctx.quadraticCurveTo(-22,-84,-35,-69);ctx.closePath();ctx.fill();
+ // Ear shapes and soft cheek contour.
+ ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(-36,-37,7,12,-.1,0,Math.PI*2);ctx.ellipse(36,-37,7,12,.1,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(92,52,39,.42)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(-36,-38,3,Math.PI*1.4,Math.PI*.45);ctx.arc(36,-38,3,Math.PI*.55,Math.PI*1.6);ctx.stroke();
+ const cheek=ctx.createRadialGradient(-23,-20,1,-23,-20,15);cheek.addColorStop(0,'rgba(177,83,66,.17)');cheek.addColorStop(1,'rgba(177,83,66,0)');ctx.fillStyle=cheek;ctx.beginPath();ctx.ellipse(-23,-20,15,9,0,0,Math.PI*2);ctx.ellipse(23,-20,15,9,0,0,Math.PI*2);ctx.fill();
+ // Hair cap, sideburns and individual directional strands.
+ const hair=ctx.createLinearGradient(-34,-88,32,-40);hair.addColorStop(0,'#17191e');hair.addColorStop(.5,profile.hairTone||'#29232a');hair.addColorStop(1,'#090d13');ctx.fillStyle=hair;
+ ctx.beginPath();ctx.moveTo(-37,-43);ctx.quadraticCurveTo(-46,-82,-17,-88);ctx.quadraticCurveTo(9,-101,31,-80);ctx.quadraticCurveTo(43,-66,36,-40);ctx.lineTo(29,-48);ctx.quadraticCurveTo(13,-62,-3,-58);ctx.quadraticCurveTo(-18,-52,-32,-39);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(210,211,218,.18)';ctx.lineWidth=1.2;for(let k=0;k<6;k++){ctx.beginPath();ctx.moveTo(-27+k*9,-77-Math.sin(k)*4);ctx.quadraticCurveTo(-8+k*7,-91,-1+k*6,-78);ctx.stroke()}
+ // Eye sockets, lids, irises and catchlights.
+ for(const side of [-1,1]){
+  const ex=side*13;ctx.fillStyle='rgba(67,39,31,.18)';ctx.beginPath();ctx.ellipse(ex,-43,8,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f6eee4';ctx.beginPath();ctx.ellipse(ex,-42,6.2,3.3,0,0,Math.PI*2);ctx.fill();
+  if(!motion.blink){ctx.fillStyle='#76513e';ctx.beginPath();ctx.arc(ex,-42,2.6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1d2428';ctx.beginPath();ctx.arc(ex,-42,1.45,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-.7,-43,0.8,0,Math.PI*2);ctx.fill()}
+  else{ctx.strokeStyle='#4b3028';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ex-6,-42);ctx.lineTo(ex+6,-42);ctx.stroke()}
+  ctx.strokeStyle='#4b3028';ctx.lineWidth=2.1;ctx.beginPath();ctx.moveTo(ex-7,-48);ctx.quadraticCurveTo(ex,-52,ex+7,-47);ctx.stroke();
+ }
+ // Natural nose bridge and soft nostril shadows.
+ const nose=ctx.createLinearGradient(-4,-38,5,-14);nose.addColorStop(0,'rgba(255,230,204,.48)');nose.addColorStop(1,'rgba(99,54,42,.3)');ctx.fillStyle=nose;ctx.beginPath();ctx.moveTo(-2,-39);ctx.quadraticCurveTo(-4,-24,-7,-17);ctx.quadraticCurveTo(0,-12,7,-17);ctx.quadraticCurveTo(3,-24,2,-39);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(86,48,39,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-16);ctx.quadraticCurveTo(-2,-13,0,-15);ctx.quadraticCurveTo(3,-13,6,-16);ctx.stroke();
+ // Brows and understated eyeglass frames.
+ const browY=motion.expression==='concerned'?-53:motion.expression==='confident'?-49:-51;
+ ctx.strokeStyle='#35251f';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-21,browY);ctx.quadraticCurveTo(-13,browY-3,-6,browY);ctx.moveTo(6,browY);ctx.quadraticCurveTo(13,browY-3,21,browY);ctx.stroke();
+ if(profile.role==='host'){ctx.strokeStyle='rgba(205,179,126,.92)';ctx.lineWidth=1.5;roundedRect(ctx,-23,-49,20,14,4);ctx.stroke();roundedRect(ctx,3,-49,20,14,4);ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-43);ctx.lineTo(3,-43);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-19,-47);ctx.lineTo(-12,-47);ctx.moveTo(7,-47);ctx.lineTo(14,-47);ctx.stroke()}
+ // Lips and viseme-shaped jaw opening.
+ if(motion.speaking&&motion.mouthOpen>.04){
+  const mouthGrad=ctx.createLinearGradient(0,-9,0,2);mouthGrad.addColorStop(0,'#4d2524');mouthGrad.addColorStop(1,'#1d1012');ctx.fillStyle=mouthGrad;ctx.beginPath();ctx.ellipse(0,-7,6.1*motion.mouthWidth,1.1+motion.mouthOpen*5.2,0,0,Math.PI*2);ctx.fill();
+  if(motion.mouthOpen>.2){ctx.fillStyle='#f7e9d9';ctx.fillRect(-3.6*motion.mouthWidth,-9,7.2*motion.mouthWidth,1.4);ctx.fillStyle='rgba(143,75,69,.9)';ctx.beginPath();ctx.ellipse(0,-3.6,3.4*motion.mouthWidth,Math.max(.4,motion.mouthOpen*1.8),0,0,Math.PI*2);ctx.fill()}
+ }else{
+  ctx.strokeStyle='#783f3a';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-7,-7);ctx.quadraticCurveTo(0,motion.expression==='concerned'?-4:-5,7,-7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,211,188,.48)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-5,-8);ctx.quadraticCurveTo(0,-6,5,-8);ctx.stroke();
+ }
+ // Subtle facial hair and skin highlights.
+ ctx.fillStyle='rgba(56,37,31,.12)';for(let k=0;k<12;k++){const x=-22+(k%6)*8,y=-1+Math.floor(k/6)*4;ctx.beginPath();ctx.arc(x,y,.45,0,Math.PI*2);ctx.fill()}
+ ctx.strokeStyle='rgba(255,232,210,.24)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-12,-59,12,Math.PI*1.1,Math.PI*1.65);ctx.stroke();
  ctx.restore();
- // lower third label
- ctx.save();ctx.font='700 '+(13*scale)+'px Arial';ctx.fillStyle='#e9c84b';ctx.fillText(String(profile.label||profile.role||'PRESENTER').toUpperCase(),w*.66,h*.82,w*.28);ctx.fillStyle='rgba(238,244,235,.7)';ctx.font=(10*scale)+'px Arial';ctx.fillText(profile.role==='host'?'LAWPLAINLY · YOUR LEGAL EXPLAINER':'ILLUSTRATIVE CHARACTER',w*.66,h*.85,w*.31);ctx.restore();
+ // Cloth seam, tie pin and restrained breathing.
+ ctx.strokeStyle='rgba(225,236,223,.18)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-48,88+motion.breath);ctx.quadraticCurveTo(0,78+motion.breath,48,88+motion.breath);ctx.stroke();
+ if(profile.role==='host'){ctx.fillStyle='#f1d28a';ctx.beginPath();ctx.arc(8,66,1.5,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ // Lower-third presenter identity.
+ ctx.save();ctx.font='700 '+(13*scale)+'px Arial';ctx.fillStyle='#e9c879';ctx.fillText(String(profile.label||profile.role||'PRESENTER').toUpperCase(),w*.66,h*.82,w*.28);ctx.fillStyle='rgba(238,244,235,.78)';ctx.font=(10*scale)+'px Arial';ctx.fillText(profile.role==='host'?'LAWPLAINLY · LEGAL EXPLAINER':'ILLUSTRATIVE CHARACTER',w*.66,h*.85,w*.31);ctx.restore();
 }
 function drawReferenceGraphic(ctx,scene,t,w,h,scale=1){
  const type=String(scene.visual||'').toLowerCase(),accent='#e9c84b',paper='#e8e3d5',dark='#17221d',ease=t*t*(3-2*t);
