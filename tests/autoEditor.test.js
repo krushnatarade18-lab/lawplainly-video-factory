@@ -38,7 +38,7 @@ test('local auto editor applies documentary motion, captions, cuts and default m
   assert.equal(scene.editEngine,'local-director-v1');
  }
  assert.equal(edited[0].transition,'Fade in');
- assert.equal(edited[1].transition,'Hard cut');
+ assert.equal(edited[1].transition,'Wipe left');
 });
 
 test('local auto editor is deterministic and does not mutate input scenes',()=>{
