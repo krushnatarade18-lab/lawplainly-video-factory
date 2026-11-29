@@ -68,3 +68,13 @@
 .character-controls .field{min-width:0}
 .character-controls .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.character-controls .field-row{grid-template-columns:1fr}}
+
+/* Manual cinematic camera direction controls */
+.camera-controls{margin:14px 0;padding:14px;border:1px solid rgba(117,166,196,.28);border-radius:12px;background:rgba(71,119,153,.07)}
+.camera-controls-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.camera-controls-head b{font-size:10px;letter-spacing:.1em;color:#a9cce0}
+.camera-controls-head small{font-size:8px;letter-spacing:.08em;color:var(--muted,#9ba79f)}
+.camera-controls .field{min-width:0}
+.camera-controls .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.camera-controls input[type=range]{width:100%;accent-color:#8ab6d1}
+@media(max-width:560px){.camera-controls .field-row{grid-template-columns:1fr}}
