@@ -515,7 +515,7 @@ function drawRulingBreakdown(ctx,scene,progress,w,h,scale=1){
   ctx.fillStyle='rgba(28,43,61,.98)';roundedRect(ctx,x,cardY,cardW,cardH,12*scale);ctx.fill();
   ctx.fillStyle='#e0b46c';ctx.font='700 '+(11*scale)+'px Arial';ctx.fillText(card.title,x+13*scale,cardY+22*scale,cardW-26*scale);
   ctx.fillStyle='#f5f7fb';ctx.font='500 '+(14*scale)+'px Arial';
-  const words=card.text.split(/\\s+/),lines=[];let line='';
+  const words=card.text.split(/\s+/),lines=[];let line='';
   for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>cardW-28*scale&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
   lines.slice(0,5).forEach((ln,j)=>ctx.fillText(ln,x+13*scale,cardY+54*scale+j*20*scale,cardW-26*scale));
   ctx.globalAlpha=1;
