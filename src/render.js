@@ -1,5 +1,5 @@
 import { getDemoBlob } from './demoMedia.js';
-import { getCaptionWordIndex } from './captionTiming.js';
+import { getCaptionWordIndex, getCaptionMotionState } from './captionTiming.js';
 
 const DB='lawplainly-media-v1';
 const openDB=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
@@ -195,14 +195,14 @@ function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1,progress=1,trea
  const lineH=font*1.25,blockH=lines.length*lineH,pad=22;
  const y=position==='top'?h*.12+blockH/2:position==='middle'?h/2:h*.84-blockH/2;
  const widest=Math.min(w*.9,Math.max(...lines.map(items=>ctx.measureText(items.join(' ')).width))+pad*2);
- const reference=treatment==='emerald-2.5d';if(!reference){ctx.fillStyle='rgba(4,8,16,.82)';ctx.fillRect((w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad);}
+ const reference=treatment==='emerald-2.5d';const motion=getCaptionMotionState(progress);ctx.globalAlpha*=motion.opacity;ctx.translate(w/2,y+motion.offsetY);ctx.scale(motion.scale,motion.scale);ctx.translate(-w/2,-y);if(!reference){ctx.fillStyle='rgba(4,8,16,.82)';ctx.fillRect((w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad);ctx.fillStyle='rgba(220,174,101,.12)';ctx.fillRect((w-widest)/2,y-blockH/2-pad/2,Math.max(4,widest*clamp(progress/.14,0,1)),3*scale);}
  const activeIndex=getCaptionWordIndex(words.join(' '),progress);let wordIndex=0;
  lines.forEach((items,row)=>{
   const widths=items.map(word=>ctx.measureText(word).width),spaces=ctx.measureText(' ').width;
   const total=widths.reduce((a,b)=>a+b,0)+spaces*(items.length-1);let x=(w-total)/2;
   items.forEach((word,j)=>{const wordWidth=widths[j],active=wordIndex===activeIndex;
-   if(active&&emphasis==='key-words'){ctx.fillStyle=reference?'#e9c84b':'rgba(220,174,101,.22)';ctx.fillRect(x-5,y-blockH/2+lineH*(row+.5)-font*.48,wordWidth+10,font*.96)}
-   ctx.fillStyle=active&&emphasis==='key-words'?(reference?'#13251a':'#f0c779'):'#fff';if(reference){ctx.shadowColor='rgba(0,0,0,.82)';ctx.shadowBlur=9*scale;}
+   if(active&&emphasis==='key-words'){const pulse=1+motion.activeWordPulse;ctx.fillStyle=reference?'#e9c84b':'rgba(220,174,101,.3)';ctx.fillRect(x-6,y-blockH/2+lineH*(row+.5)-font*.5,wordWidth+12,font*pulse);ctx.fillStyle='rgba(220,174,101,.28)';ctx.fillRect(x-6,y-blockH/2+lineH*(row+.5)+font*.52,wordWidth+12,2*scale)}
+   ctx.fillStyle=active&&emphasis==='key-words'?(reference?'#13251a':'#ffe0a3'):'#fff';if(reference){ctx.shadowColor='rgba(0,0,0,.82)';ctx.shadowBlur=9*scale;}
    ctx.fillText(word,x,y-blockH/2+lineH*(row+.5));
    x+=wordWidth+spaces;wordIndex++;
   });
