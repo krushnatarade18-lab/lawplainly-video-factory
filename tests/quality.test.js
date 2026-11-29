@@ -10,3 +10,18 @@ test('invalid visual trim is reported',()=>{const report=inspectProject({...vali
 test('script and scene narration mismatch is warned',()=>{const report=inspectProject({...valid,scenes:[{...valid.scenes[0],narration:'A different narration.'}]});assert.equal(report.passed,true);assert.match(report.warnings.join(' '),/does not exactly match/);});
 test('missing voiceover and visual media are warnings',()=>{const report=inspectProject(valid);assert.match(report.warnings.join(' '),/No linked visual media/);assert.match(report.warnings.join(' '),/No voiceover audio/);});
 test('missing linked asset blocks project',()=>{const report=inspectProject({...valid,scenes:[{...valid.scenes[0],assetIds:['missing']}]});assert.equal(report.passed,false);assert.match(report.errors.join(' '),/missing from the library/);});
+
+import { createDemoProject } from '../src/demoMedia.js';
+
+test('built-in sample is a complete 26-scene 61-second project with no preflight warnings',()=>{
+ const demo=createDemoProject();
+ const duration=demo.scenes.reduce((n,scene)=>n+scene.duration,0);
+ const report=inspectProject({script:demo.script,scenes:demo.scenes,assets:demo.assets,totalDuration:duration});
+ assert.equal(demo.scenes.length,26);
+ assert.ok(Math.abs(duration-61)<0.001);
+ assert.equal(report.errors.length,0);
+ assert.equal(report.warnings.length,0,report.warnings.join(' | '));
+ assert.ok(demo.scenes.every(scene=>scene.status==='approved'&&scene.sourceNotes&&scene.assetIds.length===3));
+ assert.ok(demo.assets.some(asset=>asset.role==='voice'));
+ assert.ok(demo.assets.some(asset=>asset.role==='music'));
+});

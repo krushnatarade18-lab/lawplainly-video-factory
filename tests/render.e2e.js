@@ -1,0 +1,39 @@
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+
+const server=spawn('npm',['run','preview','--','--host','127.0.0.1'],{stdio:'ignore'});
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let browser;
+try{
+ let ready=false;
+ for(let i=0;i<60;i++){try{const response=await fetch('http://127.0.0.1:4173');if(response.ok){ready=true;break;}}catch{}await wait(500);}
+ if(!ready)throw new Error('Vite preview did not start.');
+ browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')pageErrors.push(msg.text())});
+ await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
+ try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:90000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
+ const run=page.locator('.render-range .qa-button');
+ await run.click();
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ai-import-panel')).some(el=>el.innerText.includes('RENDER TEST REPORT')),null,{timeout:240000});
+ const reportPanel=page.locator('.ai-import-panel').filter({hasText:'RENDER TEST REPORT'}).first();
+ const report=await reportPanel.innerText();
+ if(!report.includes('PASS'))throw new Error('Render test report contains no PASS result: '+report);
+ if(report.includes('CHECK'))throw new Error('Render test report contains CHECK items: '+report);
+ const video=page.locator('video.quality-sample');
+ const duration=await video.evaluate(v=>new Promise((resolve,reject)=>{if(v.readyState>=1)return resolve(v.duration);const timer=setTimeout(()=>reject(new Error('Sample video metadata timed out')),15000);v.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve(v.duration)},{once:true});v.load()}));
+ if(Math.abs(duration-61)>1.9)throw new Error('Rendered sample duration was '+duration+' seconds, expected 61 seconds.');
+ const rms=await video.evaluate(async v=>{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return 0;
+  const ctx=new AudioContextClass(),source=ctx.createMediaElementSource(v),analyser=ctx.createAnalyser();analyser.fftSize=2048;source.connect(analyser);analyser.connect(ctx.destination);await ctx.resume();v.muted=false;v.currentTime=1;await v.play();
+  const data=new Float32Array(analyser.fftSize);let peak=0;
+  for(let i=0;i<24;i++){analyser.getFloatTimeDomainData(data);let sum=0;for(const x of data)sum+=x*x;peak=Math.max(peak,Math.sqrt(sum/data.length));await new Promise(r=>setTimeout(r,50));}
+  v.pause();await ctx.close();return peak;
+ });
+ if(rms<0.0001)throw new Error('Decoded exported video audio was silent (RMS '+rms+').');
+ if(pageErrors.length)throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
+ process.stdout.write(JSON.stringify({result:'PASS',durationSeconds:Number(duration.toFixed(2)),decodedAudioRms:Number(rms.toFixed(5)),report},null,2)+'\n');
+}finally{
+ if(browser)await browser.close();
+ server.kill('SIGTERM');
+}
