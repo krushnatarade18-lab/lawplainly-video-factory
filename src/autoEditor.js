@@ -1,4 +1,5 @@
 const MOTIONS=['slow-push-in','pan-left','slow-pull-out','pan-right','drift-up','drift-down'];
+const TRANSITIONS=['Fade in','Wipe left','Slide left','Cross dissolve','Zoom through','Wipe up','Flash','Wipe right'];
 const STOP=new Set(['about','after','again','also','been','before','being','could','does','each','from','have','into','just','more','most','much','must','only','other','over','same','some','such','than','that','them','then','there','these','they','this','those','through','under','very','what','when','where','which','while','with','would','your','their','will','were','have','here','today','next','first','second','look','read','check']);
 const rules=[
  {re:/\b(supreme court|court|judge|lawsuit|appeal|hearing|ruling|litigation|plaintiff|defendant)\b/i,visual:'COURTROOM / COURTHOUSE CONTEXT',asset:'Authentic courthouse exterior or courtroom establishing footage; rights and date must be verified',direction:'Start on a wide establishing frame, then a restrained 2.5D push toward architectural detail. Use only authentic, correctly identified court footage; otherwise label as illustrative context.',overlay:'chapter-card',sfx:'Soft low cinematic impact'},
@@ -52,7 +53,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    captionEmphasis:'key-words',
    captionSize:'large',
    captionPosition:'bottom',
-   transition:index===0?'Fade in':'Hard cut',
+   transition:index===0?'Fade in':TRANSITIONS[(index-1)%TRANSITIONS.length],
    sfx:rule.sfx,
    sfxOffset:Math.min(.35,Math.max(.12,(Number(scene.duration)||2)*.12)),
    voiceGain:100,
