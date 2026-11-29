@@ -40,3 +40,24 @@ test('legal narration receives a serious expression and recurring role identity'
  assert.equal(first.identityKey,second.identityKey);
  assert.equal(first.gesture,'emphasis');
 });
+
+
+test('manual character motion intensity scales body movement smoothly',()=>{
+ const still=resolveCharacterMotionState({motionIntensity:0},2);
+ const full=resolveCharacterMotionState({motionIntensity:1},2);
+ assert.equal(still.intensity,0);
+ assert.equal(still.breath,0);
+ assert.equal(still.headTilt,0);
+ assert.ok(Math.abs(full.breath)>=Math.abs(still.breath));
+ assert.ok(Math.abs(full.headTilt)>=Math.abs(still.headTilt));
+});
+test('manual scene overrides can select every supported gesture and expression',()=>{
+ for(const gesture of ['explain','point','emphasis','listen']){
+  for(const expression of ['neutral','concerned','confident','serious']){
+   const state=resolveCharacterMotionState({gesture,expression,motionIntensity:.4},1.5);
+   assert.equal(state.gesture,gesture);
+   assert.equal(state.expression,expression);
+   assert.equal(state.intensity,.4);
+  }
+ }
+});
