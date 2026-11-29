@@ -218,7 +218,21 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     drawSceneOverlay(ctx,scene,local,width,height,scale);
     drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height,scale,local,scene.visualTreatment||'navy-editorial');
     ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=(16*scale)+'px Arial';ctx.fillText(String(title||'LAWPLAINLY').slice(0,72),64*scale,height-66*scale,width-128*scale);ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64*scale,height-34*scale);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(64*scale,height-18*scale,width-128*scale,4*scale);ctx.fillStyle='#dcae65';ctx.fillRect(64*scale,height-18*scale,(width-128*scale)*((elapsed+(performance.now()-started)/1000)/total),4*scale);
-    if(crossDissolve&&previousFrame&&local<fadeSeconds/duration){ctx.save();ctx.globalAlpha=1-clamp(local/(fadeSeconds/duration),0,1);ctx.drawImage(previousFrame,0,0,width,height);ctx.restore()}
+    if(previousFrame&&local<Math.min(.55/duration,.28)){
+     const tp=clamp(local/Math.min(.55/duration,.28),0,1),kind=transitionText;
+     ctx.save();
+     if(/wipe.?left/.test(kind)){ctx.beginPath();ctx.rect(0,0,width*(1-tp),height);ctx.clip();ctx.drawImage(previousFrame,0,0,width,height)}
+     else if(/wipe.?right/.test(kind)){ctx.beginPath();ctx.rect(width*tp,0,width*(1-tp),height);ctx.clip();ctx.drawImage(previousFrame,0,0,width,height)}
+     else if(/wipe.?up/.test(kind)){ctx.beginPath();ctx.rect(0,0,width,height*(1-tp));ctx.clip();ctx.drawImage(previousFrame,0,0,width,height)}
+     else if(/wipe.?down/.test(kind)){ctx.beginPath();ctx.rect(0,height*tp,width,height*(1-tp));ctx.clip();ctx.drawImage(previousFrame,0,0,width,height)}
+     else if(/slide.?left/.test(kind)){ctx.drawImage(previousFrame,-width*tp,0,width,height)}
+     else if(/slide.?right/.test(kind)){ctx.drawImage(previousFrame,width*tp,0,width,height)}
+     else if(/zoom.?through/.test(kind)){const z=1+.55*tp;ctx.globalAlpha=1-tp;ctx.translate(width/2,height/2);ctx.scale(z,z);ctx.translate(-width/2,-height/2);ctx.drawImage(previousFrame,0,0,width,height)}
+     else if(crossDissolve||/cross.?fade|dissolve/.test(kind)){ctx.globalAlpha=1-tp;ctx.drawImage(previousFrame,0,0,width,height)}
+     else if(/flash/.test(kind)){ctx.fillStyle='rgba(240,242,224,'+(.65*(1-tp)) +')';ctx.fillRect(0,0,width,height)}
+     else if(/fade through black/.test(kind)){ctx.fillStyle='rgba(0,0,0,'+(tp<.5?tp*2:(1-tp)*2)+')';ctx.fillRect(0,0,width,height)}
+     ctx.restore();
+    }
     await sleep(quality==='540p'?42:33);
     onProgress(Math.min(99,Math.round((elapsed+(performance.now()-started)/1000)/total*100)));
    }
