@@ -543,6 +543,24 @@ function drawClaimStatus(ctx,scene,progress,w,h,scale=1){
  ctx.fillStyle='#aebdce';ctx.font='400 '+(10*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('EDITOR-ENTERED CLASSIFICATION · VERIFY THE DOCKET AND PRIMARY SOURCE',x+pad,y+ph-17*scale,pw-pad*2);ctx.restore();
 }
 
+
+export function resolveCaseImpactMatrixState(progress=0,details={}){
+ const p=clamp(Number(progress)||0,0,1),keys=['people','businesses','government'];
+ const titles=['INDIVIDUALS & FAMILIES','BUSINESSES & EMPLOYERS','GOVERNMENT & AGENCIES'];
+ const cards=keys.map((key,index)=>({key,title:titles[index],impact:String(details?.[key]||'Impact summary not entered').trim().slice(0,180),timing:String(details?.[key+'Timing']||'Timing not entered').trim().slice(0,64),revealed:index<Math.ceil(p*3)}));
+ return {progress:p,cards,revealCount:cards.filter(card=>card.revealed).length,caseName:String(details?.caseName||'CASE IMPACT').trim().slice(0,58),status:String(details?.status||'SCOPE AND EFFECT NOT VERIFIED').trim().slice(0,46)};
+}
+function drawCaseImpactMatrix(ctx,scene,progress,w,h,scale=1){
+ const state=resolveCaseImpactMatrixState(progress,{caseName:scene.impactTitle,people:scene.impactPeople,peopleTiming:scene.impactPeopleTiming,businesses:scene.impactBusinesses,businessesTiming:scene.impactBusinessesTiming,government:scene.impactGovernment,governmentTiming:scene.impactGovernmentTiming,status:scene.impactStatus});
+ const x=w*.045,y=h*.13,pw=w*.91,ph=h*.74,pad=22*scale,gap=13*scale,cw=(pw-pad*2-gap*2)/3,cy=y+112*scale,ch=ph-160*scale;
+ ctx.save();ctx.fillStyle='rgba(5,12,22,.975)';roundedRect(ctx,x,y,pw,ph,20*scale);ctx.fill();ctx.strokeStyle='rgba(224,180,108,.72)';ctx.lineWidth=2*scale;roundedRect(ctx,x,y,pw,ph,20*scale);ctx.stroke();
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#e0b46c';ctx.font='700 '+(12*scale)+'px Arial';ctx.fillText('LAWPLAINLY · WHO MAY BE AFFECTED',x+pad,y+26*scale);
+ ctx.fillStyle='#f5f7fb';ctx.font='700 '+(23*scale)+'px Georgia';ctx.fillText(state.caseName,x+pad,y+66*scale,pw-pad*2);
+ ctx.fillStyle='rgba(224,180,108,.15)';roundedRect(ctx,x+pw-pad-220*scale,y+14*scale,220*scale,28*scale,8*scale);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#e0b46c';ctx.font='700 '+(10*scale)+'px Arial';ctx.fillText(state.status,x+pw-pad-110*scale,y+28*scale,208*scale);
+ state.cards.forEach((card,index)=>{const bx=x+pad+index*(cw+gap);ctx.globalAlpha=card.revealed?1:.24;ctx.fillStyle='rgba(28,43,61,.98)';roundedRect(ctx,bx,cy,cw,ch,12*scale);ctx.fill();ctx.textAlign='left';ctx.fillStyle='#e0b46c';ctx.font='700 '+(11*scale)+'px Arial';ctx.fillText(card.title,bx+13*scale,cy+22*scale,cw-26*scale);ctx.fillStyle='#f5f7fb';ctx.font='500 '+(14*scale)+'px Arial';const words=card.impact.split(/\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>cw-28*scale&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);lines.slice(0,5).forEach((ln,j)=>ctx.fillText(ln,bx+13*scale,cy+53*scale+j*19*scale,cw-26*scale));ctx.fillStyle='#e0b46c';ctx.font='700 '+(9*scale)+'px Arial';ctx.fillText('WHEN / CONDITION',bx+13*scale,cy+ch-48*scale,cw-26*scale);ctx.fillStyle='#c1ccda';ctx.font='400 '+(12*scale)+'px Arial';const timing=card.timing.split(/\s+/);let tline='';let ty=cy+ch-27*scale;for(const word of timing){const next=(tline+' '+word).trim();if(ctx.measureText(next).width>cw-28*scale&&tline){ctx.fillText(tline,bx+13*scale,ty,cw-26*scale);ty+=15*scale;tline=word;}else tline=next;}if(tline)ctx.fillText(tline,bx+13*scale,ty,cw-26*scale);ctx.globalAlpha=1;});
+ ctx.fillStyle='#aebdce';ctx.font='400 '+(9*scale)+'px Arial';ctx.textAlign='left';ctx.fillText('EDITORIAL IMPACT SUMMARY · EFFECTS MAY DEPEND ON FACTS, DATES AND COURT SCOPE',x+pad,y+ph-15*scale,pw-pad*2);ctx.restore();
+}
+
 export function resolveOralArgumentsState(progress=0,details={}){
  const p=clamp(Number(progress)||0,0,1),keys=['petitioner','respondent','courtFocus'];
  const titles=['PETITIONER / APPELLANT','RESPONDENT / APPELLEE','WHAT THE COURT IS EXAMINING'];
@@ -562,11 +580,11 @@ function drawOralArguments(ctx,scene,progress,w,h,scale=1){
 }
 function drawSceneOverlay(ctx,scene,progress,w,h,scale=1){
  const style=String(scene.overlayStyle||'none'),text=String(scene.overlayText||'').trim(),label=String(scene.overlayLabel||'LAWPLAINLY EXPLAINS').trim();
- if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card','process-flow','jurisdiction-locator','financial-chart','legal-document','legal-timeline','evidence-board','ruling-breakdown','claim-status','oral-arguments'].includes(style))return;
+ if(style==='none'||!['lower-third','stat-card','chapter-card','key-quote','source-card','process-flow','jurisdiction-locator','financial-chart','legal-document','legal-timeline','evidence-board','ruling-breakdown','claim-status','oral-arguments','case-impact-matrix'].includes(style))return;
  const t=clamp(progress/.18,0,1),ease=1-Math.pow(1-t,3),accent='#e0b46c',white='#f5f7fb',muted='#c1ccda';
  const extracted=(String(scene.narration||'').match(/\$[\d,]+(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?\b/)||[])[0];const headline=text||(style==='key-quote'?String(scene.caption||scene.narration||''):style==='stat-card'?(extracted||String(scene.visual||'KEY FACT')):String(scene.visual||'DOCUMENTARY EXPLAINER'));
  ctx.save();ctx.globalAlpha=.97;ctx.textBaseline='middle';
- if(style==='jurisdiction-locator'){drawJurisdictionLocator(ctx,scene,progress,w,h,scale);}else if(style==='process-flow'){drawProcessFlow(ctx,scene,progress,w,h,scale);}else if(style==='financial-chart'){drawFinancialChart(ctx,scene,progress,w,h,scale);}else if(style==='legal-document'){drawLegalDocument(ctx,scene,progress,w,h,scale);}else if(style==='legal-timeline'){drawLegalTimeline(ctx,scene,progress,w,h,scale);}else if(style==='evidence-board'){drawEvidenceBoard(ctx,scene,progress,w,h,scale);}else if(style==='ruling-breakdown'){drawRulingBreakdown(ctx,scene,progress,w,h,scale);}else if(style==='claim-status'){drawClaimStatus(ctx,scene,progress,w,h,scale);}else if(style==='oral-arguments'){drawOralArguments(ctx,scene,progress,w,h,scale);}else if(style==='lower-third'){
+ if(style==='jurisdiction-locator'){drawJurisdictionLocator(ctx,scene,progress,w,h,scale);}else if(style==='process-flow'){drawProcessFlow(ctx,scene,progress,w,h,scale);}else if(style==='financial-chart'){drawFinancialChart(ctx,scene,progress,w,h,scale);}else if(style==='legal-document'){drawLegalDocument(ctx,scene,progress,w,h,scale);}else if(style==='legal-timeline'){drawLegalTimeline(ctx,scene,progress,w,h,scale);}else if(style==='evidence-board'){drawEvidenceBoard(ctx,scene,progress,w,h,scale);}else if(style==='ruling-breakdown'){drawRulingBreakdown(ctx,scene,progress,w,h,scale);}else if(style==='claim-status'){drawClaimStatus(ctx,scene,progress,w,h,scale);}else if(style==='oral-arguments'){drawOralArguments(ctx,scene,progress,w,h,scale);}else if(style==='case-impact-matrix'){drawCaseImpactMatrix(ctx,scene,progress,w,h,scale);}else if(style==='lower-third'){
   const x=64*scale-(1-ease)*w*.24,y=h*.49,pw=w*.53,ph=h*.16;
   ctx.fillStyle='rgba(5,12,22,.88)';ctx.fillRect(x,y,pw,ph);ctx.fillStyle=accent;ctx.fillRect(x,y,6*scale,ph);
   ctx.font='600 '+(13*scale)+'px Arial';ctx.fillStyle=accent;ctx.fillText(label.toUpperCase().slice(0,56),x+22*scale,y+30*scale,pw-42*scale);
