@@ -688,6 +688,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
    if(visual?.tagName==='VIDEO'){try{const clipIn=Math.max(0,Number(scene.sourceIn)||0);visual.currentTime=Math.min(clipIn,Math.max(0,(visual.duration||clipIn)-0.05));visual.playbackRate=clamp(Number(scene.videoSpeed)||1,.5,2);await visual.play()}catch{}}
    const started=performance.now(),durationMs=duration*1000;let finalMusicFadeStarted=false;const transitionText=String(scene.transition||'').toLowerCase();const fadeSeconds=Math.min(0.8,duration/3);const crossDissolve=/dissolve|cross.?fade/.test(transitionText);const wantsFadeIn=/fade in|fade through|fade to black/.test(transitionText)||i===0;const wantsFadeOut=/fade out|fade through|fade to black/.test(transitionText);
    while(performance.now()-started<durationMs){
+    const frameStarted=performance.now();
     if(audioAnalyser&&audioSamples){audioAnalyser.getFloatTimeDomainData(audioSamples);let sum=0;for(let k=0;k<audioSamples.length;k++)sum+=audioSamples[k]*audioSamples[k];audioRmsPeak=Math.max(audioRmsPeak,Math.sqrt(sum/audioSamples.length));}
     const local=(performance.now()-started)/durationMs;if(i===scenes.length-1&&!finalMusicFadeStarted&&finalSceneFade.duration>0&&local*duration>=finalSceneFade.start){finalMusicFadeStarted=true;persistentMusic.forEach(n=>{try{n.gain.gain.setTargetAtTime(0,audioCtx.currentTime,Math.max(.05,finalSceneFade.duration/3))}catch{}})}const motion=resolveCameraMotionState(scene.motion||'slow-push-in',local,scene),parallax=resolveParallaxState(local,scene);let speakingLevel=0;if(voiceAnalyser&&voiceSamples){voiceAnalyser.getFloatTimeDomainData(voiceSamples);let voiceSum=0;for(let vi=0;vi<voiceSamples.length;vi++)voiceSum+=voiceSamples[vi]*voiceSamples[vi];speakingLevel=Math.sqrt(voiceSum/voiceSamples.length)}framesDrawn++;if(visual?.tagName==='VIDEO'&&Number(scene.sourceOut)>Number(scene.sourceIn||0)&&visual.currentTime>=Number(scene.sourceOut))visual.pause();
     const referenceLook=scene.visualTreatment==='emerald-2.5d';if(referenceLook)drawReferenceBackdrop(ctx,width,height,local,scale,parallax);else{const grad=ctx.createLinearGradient(0,0,width,height);grad.addColorStop(0,'#101c31');grad.addColorStop(1,'#070a11');ctx.fillStyle=grad;ctx.fillRect(0,0,width,height);ctx.save();ctx.globalAlpha=.12*parallax.depth;const glow=ctx.createRadialGradient(width*(.22+parallax.backgroundX/width),height*(.28+parallax.backgroundY/height),0,width*.22,height*.28,width*.48);glow.addColorStop(0,'#52718e');glow.addColorStop(1,'rgba(16,28,49,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);ctx.restore();}
@@ -719,7 +720,7 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
      else if(/fade through black/.test(kind)){ctx.fillStyle='rgba(0,0,0,'+(tp<.5?tp*2:(1-tp)*2)+')';ctx.fillRect(0,0,width,height)}
      ctx.restore();
     }
-    await sleep(quality==='540p'?42:33);
+    const frameBudget=1000/targetFps;const frameWork=performance.now()-frameStarted;await sleep(Math.max(0,frameBudget-frameWork));
     onProgress(Math.min(99,Math.round((elapsed+(performance.now()-started)/1000)/total*100)));
    }
    try{const nextFrame=await createImageBitmap(canvas);if(previousFrame?.close)previousFrame.close();previousFrame=nextFrame}catch{previousFrame=null}
