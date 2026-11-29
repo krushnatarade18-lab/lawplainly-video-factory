@@ -49,6 +49,8 @@ A free-first, local-first documentary pre-production workspace for LawPlainly.
 - Responsive dark documentary-style interface.
 
 
+- Presenter character animation: original illustrated characters now support restrained explain, point, emphasis and listen gestures, plus neutral, concerned, confident and serious expression presets. The local auto-editor assigns expression and gesture presets from narration keywords while retaining the recurring role identity. This is procedural illustration animation, not phoneme-accurate or voice-synchronized lip-sync.
+- Character motion and narration-profile unit tests live in `tests/character-motion.test.js`.
 - Render verification now includes an optional short muted browser-playback sample (default 2 seconds, capped at 3 seconds) after metadata and duration checks. This exercises real media decoding without replaying an entire long export; normal exports can continue to skip the sample for speed.
 - Continuous narration source slicing: when one full-length voiceover file is linked across multiple scenes and its duration covers the complete project, untouched scene audio IN/OUT values are automatically mapped to each scene's timeline position. Explicit manual trims always take priority. This prevents the same long narration recording from restarting at the beginning of every scene.
 - Automated unit coverage for shared voiceover slicing, manual trim priority, short-file safety and single-scene behavior (`npm test`).
