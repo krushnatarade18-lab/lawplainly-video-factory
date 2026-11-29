@@ -40,3 +40,20 @@ test('WAV encoder emits a valid mono PCM header',()=>{
 test('voice timeline rejects missing or undecoded audio',()=>{
  assert.throws(()=>buildVoiceTimeline([{type:'error',data:{error:'failed'}}],[{narration:'Hello'}]),/no decoded audio/);
 });
+
+test('voice timeline preserves generated speech word and viseme counts',()=>{
+ const messages=[{type:'audio',data:{audio:audio(new Array(12000).fill(.2)),words:['A ','clear ','answer.'],wtimes:[0,160,360],wdurations:[140,180,240],visemes:['aa','E','PP'],vtimes:[0,160,360],vdurations:[120,160,220]}}];
+ const result=buildVoiceTimeline(messages,[{narration:'A clear answer.'}],0);
+ assert.equal(result.wordCount,3);
+ assert.equal(result.visemeCount,3);
+ assert.ok(result.duration>0);
+ assert.equal(result.scenes[0].audioSourceOut,result.duration);
+ assert.deepEqual(result.scenes[0].visemeTrack.map(x=>x.viseme),['aa','E','PP']);
+});
+test('voice timeline rejects mixed sample rates instead of silently corrupting playback',()=>{
+ const messages=[
+  {type:'audio',data:{audio:audio([.1,.2],24000),words:['Hello'],wtimes:[0],wdurations:[50]}},
+  {type:'audio',data:{audio:audio([.3,.4],22050),words:['world'],wtimes:[0],wdurations:[50]}}
+ ];
+ assert.throws(()=>buildVoiceTimeline(messages,[{narration:'Hello world'}]),/inconsistent sample rates/);
+});
