@@ -53,7 +53,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    captionEmphasis:'key-words',
    captionSize:'large',
    captionPosition:'bottom',
-   transition:index===0?'Fade in':TRANSITIONS[(index-1)%TRANSITIONS.length],
+   transition:index===0?'Fade in':TRANSITIONS[index%TRANSITIONS.length],
    sfx:rule.sfx,
    sfxOffset:Math.min(.35,Math.max(.12,(Number(scene.duration)||2)*.12)),
    voiceGain:100,
