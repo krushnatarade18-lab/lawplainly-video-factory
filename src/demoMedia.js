@@ -84,5 +84,5 @@ export async function ensureDemoMedia(scenes,onProgress=()=>{}){
  for(let i=0;i<(scenes||[]).length;i++)demoBlobs.set('demo-visual-'+(i+1),visualSvg(generated.scenes[i]||scenes[i],i));
  demoBlobs.set('demo-voice',generated.blob);
  demoBlobs.set('demo-music',music);
- return {voiceDuration:generated.duration,musicDuration:120,assetCount:demoBlobs.size,scenes:generated.scenes,wordCount:generated.wordCount,visemeCount:generated.visemeCount};
+ return {voiceDuration:generated.duration,musicDuration:120,assetCount:demoBlobs.size,scenes:generated.scenes,wordCount:generated.wordCount,visemeCount:generated.visemeCount,voiceSize:generated.blob.size,speakingRateWpm:generated.speakingRateWpm};
 }
