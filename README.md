@@ -157,3 +157,8 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 - The `oral-arguments` scene overlay presents three sequential cards: the petitioner/appellant's position, the respondent/appellee's position, and the legal question the court is examining. A manually entered hearing or case-status label is shown above the cards.
 - Designed for Supreme Court oral-argument explainers and other U.S. litigation coverage. Enter concise paraphrases based on official transcripts, audio, opinions or docket materials; do not present paraphrases as direct quotations.
 - The panel does not retrieve transcripts, identify speakers, verify arguments or determine outcomes. A pending hearing is not a ruling. Confirm speaker attribution, procedural posture and all summaries against primary records before publishing.
+
+
+## Animated legal case impact matrix
+- The `case-impact-matrix` overlay groups an editor-entered decision-impact summary into three audiences: individuals and families, businesses and employers, and government agencies. Each card can include a timing or condition note and reveals in sequence.
+- Useful for explaining who may be affected by a U.S. court decision, statute, regulation or settlement. The matrix does not predict individual outcomes or determine legal scope, exemptions, eligibility or effective dates. Verify each audience-specific impact against the controlling opinion, statute, regulation or official agency guidance; distinguish direct legal effects from possible downstream consequences.
