@@ -77,3 +77,8 @@ This is an early local editing alpha, not a full nonlinear editor. The ChatGPT h
 
 
 - Manual character performance controls: each scene can show/hide its recurring 2D character, override the automatic gesture and expression, and tune motion intensity. These overrides are stored in the editable scene project and applied by the local renderer. Character animation remains procedural 2D illustration; it is not a rigged skeletal animation or phoneme-accurate lip-sync.
+
+
+## Cinematic camera direction controls
+
+Each scene keeps its existing camera-motion preset and now supports manual framing in the storyboard inspector. Start and end zoom values are interpolated with smooth easing; horizontal and vertical framing offsets can reposition the crop; motion intensity can reduce or fully neutralize the move. Values are clamped to safe zoom and pan ranges. The same resolver is used by the export renderer, so these controls affect the rendered file rather than only the preview UI. This is a 2D crop/framing move, not a 3D virtual camera or depth-aware lens simulation.
