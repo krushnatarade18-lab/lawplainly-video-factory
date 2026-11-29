@@ -25,7 +25,7 @@ export async function generateLocalNeuralVoice(text,scenes,onProgress=()=>{}){
    defaultAudioEncoding:'wav',
    splitSentences:true,
    splitLength:420
-  },error=>{throw error});
+  });
   await new Promise((resolve,reject)=>{
    engine.onerror=reject;
    Promise.resolve(engine.connect(null,event=>{
