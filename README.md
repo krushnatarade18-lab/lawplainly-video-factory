@@ -145,3 +145,9 @@ Official-source scenes can use the new animated Primary Source Evidence Card. En
 ## Animated U.S. court ruling breakdown
 - The `ruling-breakdown` scene overlay presents three editor-entered cards: the legal issue, the court's holding, and the practical impact. Cards reveal in sequence as the scene progresses; an optional vote or case-status label can be shown.
 - Designed for Supreme Court and other U.S. case explainers. The graphic does not read opinions, determine holdings, verify vote counts, or provide legal advice. Confirm the precise question presented, holding, disposition, vote and scope from the official opinion or docket before publishing. Distinguish a holding from dicta and from commentary about possible effects.
+
+
+## Animated legal claim-status explainer
+- The `claim-status` overlay separates an editor-entered claim or allegation, what is established by cited records, and what remains disputed or undecided. The three cards reveal in sequence and include a manually entered status label.
+- Useful for explaining lawsuits, agency investigations, settlement announcements, pending appeals and viral legal headlines without presenting an allegation as a court finding.
+- This is an editorial organization tool, not a fact-checker or legal classifier. It does not open sources, inspect dockets or determine whether a statement is true. Verify every card against primary documents, identify who made each allegation, and update the panel when a case changes status.
