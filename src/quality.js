@@ -42,12 +42,33 @@ export async function verifyRenderBlob(blob, expected={}) {
  checks.push({label:'Video file is non-empty',passed:blob.size>0,detail:(blob.size/1048576).toFixed(2)+' MB'});
  checks.push({label:'Video dimensions match selected export',passed:metadata.width===expected.width&&metadata.height===expected.height,detail:metadata.width+' × '+metadata.height});
  const durationTolerance=Math.max(1.25,(Number(expected.duration)||0)*.03);const durationReadable=Number.isFinite(metadata.duration)&&metadata.duration>=1;const durationMatches=expected.duration===undefined||(durationReadable&&Math.abs(metadata.duration-Number(expected.duration))<=durationTolerance);checks.push({label:expected.duration===undefined?'Video duration is readable':'Export duration matches selected scene range',passed:durationReadable&&durationMatches,detail:metadata.duration.toFixed(2)+' seconds'+(expected.duration===undefined?'':' decoded · '+Number(expected.duration).toFixed(2)+' seconds expected · ±'+durationTolerance.toFixed(2)+'s tolerance')});
- if(expected.playbackTest!==false){let playback='not tested';
- try{
-  const ended=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Playback test timed out.')),9000);video.onended=()=>{clearTimeout(timer);resolve()};video.onerror=()=>{clearTimeout(timer);reject(new Error('Playback decode failed.'))};});
-  await video.play();await ended;playback='passed';
- }catch(error){playback='warning: '+(error?.message||'Playback unavailable');}
- checks.push({label:'Muted browser playback decode',passed:playback==='passed',detail:playback});}else{checks.push({label:'Full-duration playback test',passed:true,detail:'Skipped to avoid replaying the complete export; metadata and duration were checked.'});}
+ if(expected.playbackTest!==false){
+  let playback='not tested';
+  try{
+   const sampleSeconds=Math.max(.5,Math.min(3,Number(expected.playbackSampleSeconds)||2));
+   const seekTo=Math.min(Math.max(0,metadata.duration-sampleSeconds-.1),Math.max(0,Number(expected.playbackStartSeconds)||0));
+   if(seekTo>0){
+    await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(new Error('Timed out seeking to playback sample.')),5000);
+     video.onseeked=()=>{clearTimeout(timer);resolve()};
+     video.onerror=()=>{clearTimeout(timer);reject(new Error('Video decode failed while seeking.'))};
+     video.currentTime=seekTo;
+    });
+   }
+   await video.play();
+   await new Promise((resolve,reject)=>{
+    const target=Math.min(metadata.duration,seekTo+sampleSeconds);
+    const timer=setTimeout(()=>{video.pause();reject(new Error('Playback sample timed out.'))},6000);
+    const check=()=>{if(video.currentTime>=target-.04){clearTimeout(timer);video.removeEventListener('timeupdate',check);video.pause();resolve()}};
+    video.addEventListener('timeupdate',check);
+    video.onerror=()=>{clearTimeout(timer);video.removeEventListener('timeupdate',check);reject(new Error('Playback decode failed.'))};
+   });
+   playback='passed · '+sampleSeconds.toFixed(1)+'s sample at '+seekTo.toFixed(1)+'s';
+  }catch(error){playback='failed: '+(error?.message||'Playback unavailable');}
+  checks.push({label:'Muted browser playback sample',passed:playback.startsWith('passed'),detail:playback});
+ }else{
+  checks.push({label:'Playback sample',passed:true,detail:'Not requested for this export; metadata and duration were checked.'});
+ }
  URL.revokeObjectURL(url);video.pause();video.removeAttribute('src');video.load();
  return {checks,passed:checks.every(c=>c.passed),metadata,bytes:blob.size};
 }
