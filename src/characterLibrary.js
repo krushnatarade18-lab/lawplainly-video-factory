@@ -20,7 +20,7 @@ export function getCharacterProfile(text=''){
  return {id:'lp-'+role.id,role:role.id,label:role.label,wardrobe:role.wardrobe,setting:role.setting,artStyle:'original semi-realistic 2D editorial character, consistent recurring design, natural proportions, subtle facial shading, clean vector-painted finish',skinTone:skin,hairTone:hair,wardrobeColor:shirt,identityKey:'lawplainly-'+role.id,expression,gesture};
 }
 export function buildCharacterBible(scenes=[]){
- const profiles=new Map();
+ const profiles=new Map([['lp-lawplainly-host',getHostCharacterProfile()]]);
  for(const scene of scenes){const profile=getCharacterProfile(scene.narration);if(profile)profiles.set(profile.id,profile)}
  return [...profiles.values()];
 }
