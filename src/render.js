@@ -365,7 +365,7 @@ function drawJurisdictionLocator(ctx,scene,progress,w,h,scale=1){
  ctx.beginPath();outline.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();
  ctx.fillStyle='rgba(91,123,153,.28)';ctx.fill();ctx.strokeStyle='rgba(180,199,219,.75)';ctx.lineWidth=2.4/sx;ctx.stroke();
  ctx.restore();
- const mx=mapX+state.x*mapW*.40,my=mapY+state.y*mapH*.47;
+ const mx=mapX+state.x*mapW*.85,my=mapY+state.y*mapH*.71;
  ctx.beginPath();ctx.arc(mx,my,(15+state.pulse*7)*scale,0,Math.PI*2);ctx.strokeStyle='rgba(224,180,108,'+(.22+state.pulse*.28)+')';ctx.lineWidth=3*scale;ctx.stroke();
  ctx.beginPath();ctx.arc(mx,my,7*scale,0,Math.PI*2);ctx.fillStyle='#e0b46c';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2*scale;ctx.stroke();
  ctx.fillStyle='#f5f7fb';ctx.font='600 '+(16*scale)+'px Arial';
