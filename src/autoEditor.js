@@ -1,4 +1,4 @@
-import { getCharacterProfile } from './characterLibrary.js';
+import { getHostCharacterProfile } from './characterLibrary.js';
 const MOTIONS=['slow-push-in','pan-left','slow-pull-out','pan-right','drift-up','drift-down'];
 const TRANSITIONS=['Fade in','Wipe left','Slide left','Cross dissolve','Zoom through','Wipe up','Flash','Wipe right'];
 const STOP=new Set(['about','after','again','also','been','before','being','could','does','each','from','have','into','just','more','most','much','must','only','other','over','same','some','such','than','that','them','then','there','these','they','this','those','through','under','very','what','when','where','which','while','with','would','your','their','will','were','have','here','today','next','first','second','look','read','check']);
@@ -37,7 +37,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
   const narration=clean(scene.narration);
   const rule=pickRule(narration,index);
   const terms=keywords(narration);
-  const character=getCharacterProfile(narration);
+  const character=getHostCharacterProfile();
   const motion=MOTIONS[index%MOTIONS.length];
   const isSource=rule.visual.includes('DOCUMENT')||rule.visual.includes('SOURCE');
   const overlayText=rule.overlay==='stat-card'?terms.slice(0,3).join(' '):rule.overlay==='key-quote'?narration.slice(0,88):'';
@@ -46,7 +46,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    ...scene,
    visual:rule.visual,
    character,
-   characterAssetKey:character?.identityKey||null,
+   characterAssetKey:character?.identityKey||null,\n   characterMode:'signature-host',\n   characterVisible:scene.characterVisible!==false,
    visualTreatment:referenceLook?'emerald-2.5d':'navy-editorial',
    direction:referenceLook?direction+' Use a deep emerald technical-grid stage, layered paper/photo cutouts, dimensional drop shadows, gentle 2.5D parallax and kinetic type with restrained warm-yellow keyword highlights. Keep all factual documents authentic; label any designed prop as illustrative.':direction,
    motion,
