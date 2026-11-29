@@ -96,7 +96,7 @@ export function resolveCharacterMotionState(profile={},time=0){
  const phase=(Math.sin(t*2.15)+1)/2;
  const blink=Math.abs(Math.sin(t*3.7+0.4))>.985;
  const speaking=profile.speaking===false?false:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
- return {gesture,expression,phase,blink,speaking,intensity,breath:Math.sin(t*2.4)*1.4*intensity,headTilt:Math.sin(t*1.15)*.012*intensity,shoulderSway:Math.sin(t*1.8)*2.2*intensity};
+ return {gesture,expression,phase,blink,speaking,intensity,breath:Math.sin(t*2.4)*1.4*intensity||0,headTilt:Math.sin(t*1.15)*.012*intensity||0,shoulderSway:Math.sin(t*1.8)*2.2*intensity||0};
 }
 
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1){
