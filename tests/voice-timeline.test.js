@@ -57,3 +57,12 @@ test('voice timeline rejects mixed sample rates instead of silently corrupting p
  ];
  assert.throws(()=>buildVoiceTimeline(messages,[{narration:'Hello world'}]),/inconsistent sample rates/);
 });
+
+test('voice timeline rejects a missing word instead of silently shifting later scenes',()=>{
+ const msg={type:'audio',data:{audio:audio(new Array(6000).fill(.1)),words:['The ','law.'],wtimes:[0,120],wdurations:[100,100]}};
+ assert.throws(()=>buildVoiceTimeline([msg],[{narration:'The missing law.'}]),/Could not align the word "missing" in scene 1/);
+});
+test('voice timeline rejects silent neural speech audio',()=>{
+ const msg={type:'audio',data:{audio:audio(new Array(6000).fill(0)),words:['Hello'],wtimes:[0],wdurations:[100]}};
+ assert.throws(()=>buildVoiceTimeline([msg],[{narration:'Hello'}]),/audio is silent or too quiet/);
+});
