@@ -22,7 +22,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lawplainly-kokoro-neural-demo
-          path: artifacts/lawplainly-kokoro-neural-demo.*
+          name: lawplainly-render-qa-demo
+          path: artifacts/lawplainly-render-qa-demo.*
           if-no-files-found: warn
           retention-days: 7
