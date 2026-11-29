@@ -27,7 +27,7 @@ export function resolveParallaxState(progress=0,settings={}){
  const t=clamp(Number(progress)||0,0,1),depth=clamp(Number(settings.parallaxDepth??55),0,100)/100,speed=clamp(Number(settings.parallaxSpeed??100),25,200)/100;
  const phase=t*Math.PI*2*speed,mode=settings.parallaxDirection||'diagonal',wave=Math.sin(phase),cross=Math.cos(phase*.72);
  const horizontal=mode!=='vertical',vertical=mode!=='horizontal';
- return {depth,backgroundX:horizontal?wave*2.5*depth:0,backgroundY:vertical?cross*2*depth:0,foregroundX:horizontal?wave*8*depth:0,foregroundY:vertical?cross*6*depth:0,characterX:horizontal?wave*13*depth:0,characterY:vertical?cross*9*depth:0,foregroundScale:1+depth*.008,characterScale:1+depth*.012,progress:t};
+ return {depth,backgroundX:horizontal?(wave*2.5*depth||0):0,backgroundY:vertical?(cross*2*depth||0):0,foregroundX:horizontal?(wave*8*depth||0):0,foregroundY:vertical?(cross*6*depth||0):0,characterX:horizontal?(wave*13*depth||0):0,characterY:vertical?(cross*9*depth||0):0,foregroundScale:1+depth*.008,characterScale:1+depth*.012,progress:t};
 }
 export function resolveCameraMotionState(name='slow-push-in',progress=0,settings={}){
  const t=clamp(Number(progress)||0,0,1),ease=t*t*(3-2*t),base=cameraMotion(name,t);
