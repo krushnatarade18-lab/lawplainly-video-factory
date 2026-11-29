@@ -40,7 +40,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
   const character=getHostCharacterProfile();
   const motion=MOTIONS[index%MOTIONS.length];
   const isSource=rule.visual.includes('DOCUMENT')||rule.visual.includes('SOURCE');
-  const isProcess=!isSource&&/\\b(step|process|apply|application|appeal|claim|eligib|deadline|submit|review)\\b/i.test(narration);
+  const isProcess=!isSource&&/\b(step|process|apply|application|appeal|claim|eligib|deadline|submit|review)\b/i.test(narration);
   const overlayText=rule.overlay==='stat-card'?terms.slice(0,3).join(' '):rule.overlay==='key-quote'?narration.slice(0,88):'';
   const direction=rule.direction+(documentary?' Keep cuts clean and decisive, with a subtle continuous camera move and restrained navy/graphite visual treatment.':'');
   return {
