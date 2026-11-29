@@ -39,9 +39,11 @@ try{
  if(rms<0.0001)throw new Error('Decoded exported video audio was silent (RMS '+rms+').');
  if(pageErrors.length)throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
  const sample=await video.evaluate(async v=>{const blob=await fetch(v.src).then(r=>r.blob());const base64=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(blob)});return {base64,type:blob.type}});
- await mkdir('artifacts',{recursive:true});
  const extension=sample.type.includes('mp4')?'mp4':'webm';
- await writeFile('artifacts/lawplainly-render-qa-demo.'+extension,Buffer.from(sample.base64,'base64'));
+ const artifactDir=new URL('../artifacts/',import.meta.url);
+ await mkdir(artifactDir,{recursive:true});
+ const artifactUrl=new URL('lawplainly-render-qa-demo.'+extension,artifactDir);
+ await writeFile(artifactUrl,Buffer.from(sample.base64,'base64'));
  process.stdout.write(JSON.stringify({result:'PASS',durationSeconds:Number(duration.toFixed(2)),expectedDurationSeconds:expectedDuration,audioFixture:'deterministic QA tone · not speech',decodedAudioRms:Number(rms.toFixed(5)),sampleArtifact:'artifacts/lawplainly-render-qa-demo.'+extension,report},null,2)+'\n');
 }finally{
  if(browser)await browser.close();
