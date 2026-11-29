@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveCharacterMotionState } from '../src/render.js';
+import { resolveCharacterMotionState, resolveVisemeMouthState } from '../src/render.js';
 import { getCharacterProfile, getHostCharacterProfile, buildCharacterBible } from '../src/characterLibrary.js';
 
 test('character motion uses supported defaults for an empty profile',()=>{
@@ -76,4 +76,18 @@ test('host mouth opening follows measured voice level instead of free-running wh
  assert.equal(quiet.mouthOpen,0);
  assert.equal(loud.speaking,true);
  assert.ok(loud.mouthOpen>quiet.mouthOpen);
+});
+
+test('voice viseme timing selects realistic open, closed and rounded mouth shapes',()=>{
+ const track=[{viseme:'PP',start:0,duration:.12},{viseme:'aa',start:.12,duration:.2},{viseme:'O',start:.32,duration:.2}];
+ const closed=resolveVisemeMouthState(track,.05);
+ const open=resolveVisemeMouthState(track,.18);
+ const rounded=resolveVisemeMouthState(track,.38);
+ assert.equal(closed.speaking,false);
+ assert.ok(open.open>closed.open);
+ assert.equal(rounded.round,1);
+ assert.ok(rounded.width<open.width);
+});
+test('voice viseme timeline returns a closed mouth outside spoken phonemes',()=>{
+ assert.deepEqual(resolveVisemeMouthState([],1),{viseme:'sil',open:0,width:1,round:0,speaking:false});
 });
