@@ -1,4 +1,5 @@
 import { getDemoBlob } from './demoMedia.js';
+import { getCaptionWordIndex } from './captionTiming.js';
 
 const DB='lawplainly-media-v1';
 const openDB=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
@@ -57,7 +58,7 @@ function drawCaption(ctx,text,position,size,emphasis,w,h,scale=1,progress=1){
  const y=position==='top'?h*.12+blockH/2:position==='middle'?h/2:h*.84-blockH/2;
  const widest=Math.min(w*.9,Math.max(...lines.map(items=>ctx.measureText(items.join(' ')).width))+pad*2);
  ctx.fillStyle='rgba(4,8,16,.82)';ctx.fillRect((w-widest)/2,y-blockH/2-pad/2,widest,blockH+pad);
- const activeIndex=Math.min(words.length-1,Math.floor(clamp(progress,0,.999)*words.length));let wordIndex=0;
+ const activeIndex=getCaptionWordIndex(words.join(' '),progress);let wordIndex=0;
  lines.forEach((items,row)=>{
   const widths=items.map(word=>ctx.measureText(word).width),spaces=ctx.measureText(' ').width;
   const total=widths.reduce((a,b)=>a+b,0)+spaces*(items.length-1);let x=(w-total)/2;
