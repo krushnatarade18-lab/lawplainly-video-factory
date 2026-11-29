@@ -1,3 +1,4 @@
+import { generateLocalNeuralVoice } from './localVoice.js';
 export const DEMO_SCRIPT = `Imagine opening your mailbox and finding a letter that could change your finances.
 The headline may sound alarming, but the details matter much more.
 Before reacting, identify the government agency behind the announcement.
@@ -70,15 +71,18 @@ export function createDemoProject(){
   cursor+=duration;return scene;
  });
  const assets=lines.map((_,i)=>({id:'demo-visual-'+(i+1),name:'Demo visual '+String(i+1).padStart(2,'0'),type:'image/svg+xml',kind:'image',size:0,sourceUrl:'local-demo://original-vector-art',rights:'owned',notes:'Original illustrative SVG artwork generated locally; not authentic footage or an official document.',role:'visual'}));
- assets.push({id:'demo-voice',name:'Built-in American English demo narration.wav',type:'audio/wav',kind:'audio',size:0,sourceUrl:'local-demo://espeak-ng',rights:'owned',notes:'Synthetic demo voice generated locally on this device; not a real person.',role:'voice'});
+ assets.push({id:'demo-voice',name:'Kokoro local neural American English narration.wav',type:'audio/wav',kind:'audio',size:0,sourceUrl:'local-demo://kokoro-neural',rights:'owned',notes:'Generated locally in the browser with the Kokoro neural TTS model. No narration text is sent to a speech API.',role:'voice'});
  assets.push({id:'demo-music',name:'Built-in documentary ambient score.wav',type:'audio/wav',kind:'audio',size:0,sourceUrl:'local-demo://generated-score',rights:'owned',notes:'Original low-volume procedural ambient music generated locally.',role:'music'});
  return {isDemo:true,project:'LawPlainly — Self-contained 61-second Demo',script:DEMO_SCRIPT,style:'Premium American legal documentary · deep emerald-green technical grid · layered 2.5D paper/photo cutouts · dimensional shadows and parallax · kinetic typography with warm-yellow highlights · continuous narration and restrained score.',scenes,assets};
 }
-export async function ensureDemoMedia(scenes){
+export async function ensureDemoMedia(scenes,onProgress=()=>{}){
  const base=import.meta.env?.BASE_URL||'/';
- const load=async name=>{const response=await fetch(base+'demo-assets/'+name);if(!response.ok)throw new Error('Built-in demo media missing: '+name);return response.blob()};
- const [voice,music]=await Promise.all([load('voice.wav'),load('music.wav')]);
- for(let i=0;i<(scenes||[]).length;i++)demoBlobs.set('demo-visual-'+(i+1),visualSvg(scenes[i],i));
- demoBlobs.set('demo-voice',voice);demoBlobs.set('demo-music',music);
- return {voiceDuration:61,musicDuration:61,assetCount:demoBlobs.size};
+ const response=await fetch(base+'demo-assets/music.wav');
+ if(!response.ok)throw new Error('Built-in demo music is missing.');
+ const music=await response.blob();
+ const generated=await generateLocalNeuralVoice(DEMO_SCRIPT,scenes,onProgress);
+ for(let i=0;i<(scenes||[]).length;i++)demoBlobs.set('demo-visual-'+(i+1),visualSvg(generated.scenes[i]||scenes[i],i));
+ demoBlobs.set('demo-voice',generated.blob);
+ demoBlobs.set('demo-music',music);
+ return {voiceDuration:generated.duration,musicDuration:120,assetCount:demoBlobs.size,scenes:generated.scenes,wordCount:generated.wordCount,visemeCount:generated.visemeCount};
 }
