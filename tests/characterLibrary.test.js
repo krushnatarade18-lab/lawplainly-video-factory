@@ -36,5 +36,5 @@ test('auto editor attaches a consistent character and labels it illustrative',()
  ],'emerald 2.5D documentary');
  assert.equal(scenes[0].character.id,'lp-official');
  assert.equal(scenes[1].character.id,'lp-official');
- assert.match(scenes[0].visualPrompt,/not a real person's likeness/i);
+ assert.match(scenes[0].visualPrompt,/original illustrative character/i);
 });
