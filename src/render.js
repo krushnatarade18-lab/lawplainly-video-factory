@@ -22,6 +22,13 @@ export function resolveVoiceAudioRange({scene,elapsed,total,sourceDuration,share
  const end=clamp((Number(elapsed)||0)+sceneDuration,0,Number(sourceDuration));
  return {sourceIn:start,sourceOut:end,automatic:true};
 }
+export function resolveTransitionState(name='Cut',elapsedSeconds=0,durationSeconds=.55){
+ const kind=String(name||'Cut').toLowerCase().trim();
+ const duration=clamp(Number.isFinite(Number(durationSeconds))?Number(durationSeconds):.55,.1,1.5);
+ const elapsed=Math.max(0,Number(elapsedSeconds)||0);
+ const supported=/cross.?dissolve|dissolve|wipe.?left|wipe.?right|wipe.?up|wipe.?down|slide.?left|slide.?right|zoom.?through|flash|fade through black/.test(kind);
+ return {kind,duration,progress:clamp(elapsed/duration,0,1),active:supported&&elapsed<duration};
+}
 function cameraMotion(name,p){const t=clamp(p,0,1),ease=t*t*(3-2*t);switch(name){case 'slow-pull-out':return {zoom:1.12-.12*ease,x:0,y:0};case 'pan-left':return {zoom:1.12,x:-.7*ease,y:0};case 'pan-right':return {zoom:1.12,x:.7*ease,y:0};case 'drift-up':return {zoom:1.12,x:0,y:-.65*ease};case 'drift-down':return {zoom:1.12,x:0,y:.65*ease};case 'subtle-handheld':return {zoom:1.045+Math.sin(t*19)*.008,x:Math.sin(t*23)*.035,y:Math.cos(t*17)*.025};case 'static':return {zoom:1,x:0,y:0};default:return {zoom:1+.12*ease,x:0,y:0}}}
 export function resolveParallaxState(progress=0,settings={}){
  const t=clamp(Number(progress)||0,0,1),depth=clamp(Number(settings.parallaxDepth??55),0,100)/100,speed=clamp(Number(settings.parallaxSpeed??100),25,200)/100;
@@ -385,8 +392,9 @@ export async function renderProject({scenes,assets,title='LawPlainly Documentary
     if(scene.character&&scene.characterVisible!==false){const character={...scene.character,gesture:scene.characterGesture||scene.character.gesture,expression:scene.characterExpression||scene.character.expression,motionIntensity:scene.characterMotionIntensity??scene.character.motionIntensity,speakingLevel,visemeTrack:scene.visemeTrack,speechTime:local*duration};drawCharacterIllustration(ctx,character,local,width,height,scale,{x:parallax.characterX,y:parallax.characterY,scale:parallax.characterScale});}
     drawCaption(ctx,scene.caption||scene.narration,scene.captionPosition||'bottom',scene.captionSize||'large',scene.captionEmphasis||'key-words',width,height,scale,local,scene.visualTreatment||'navy-editorial');
     ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=(16*scale)+'px Arial';ctx.fillText(String(title||'LAWPLAINLY').slice(0,72),64*scale,height-66*scale,width-128*scale);ctx.fillText('SCENE '+String(i+1).padStart(2,'0')+' / '+scenes.length,64*scale,height-34*scale);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(64*scale,height-18*scale,width-128*scale,4*scale);ctx.fillStyle='#dcae65';ctx.fillRect(64*scale,height-18*scale,(width-128*scale)*((elapsed+(performance.now()-started)/1000)/total),4*scale);
-    if(previousFrame&&local<Math.min(.55/duration,.28)){
-     const tp=clamp(local/Math.min(.55/duration,.28),0,1),kind=transitionText;
+    const transitionState=resolveTransitionState(transitionText,local*duration,scene.transitionDuration??.55);
+    if(previousFrame&&transitionState.active){
+     const tp=transitionState.progress,kind=transitionState.kind;
      ctx.save();
      if(/wipe.?left/.test(kind)){ctx.beginPath();ctx.rect(0,0,width*(1-tp),height);ctx.clip();ctx.drawImage(previousFrame,0,0,width,height)}
      else if(/wipe.?right/.test(kind)){ctx.beginPath();ctx.rect(width*tp,0,width*(1-tp),height);ctx.clip();ctx.drawImage(previousFrame,0,0,width,height)}
