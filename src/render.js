@@ -64,13 +64,13 @@ function drawReferenceMotionPack(ctx,scene,t,w,h,scale=1){
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1){
  if(!profile)return;
  const palettes={attorney:['#293a4b','#c9a27b'],judge:['#191e25','#d5aa80'],official:['#243d59','#c58e6d'],'business-owner':['#4b5148','#b8795b'],worker:['#344c48','#a96f50'],family:['#344b60','#d39a72'],consumer:['#314c42','#edc5a0']};
- const [coat,skin]=palettes[profile.role]||palettes.consumer, cx=w*.78+Math.sin(t*2)*w*.008,cy=h*.56,unit=Math.min(w,h)*.0032;
+ const [coat,defaultSkin]=palettes[profile.role]||palettes.consumer,skin=profile.skinTone||defaultSkin,cx=w*.78+Math.sin(t*2)*w*.008,cy=h*.56,unit=Math.min(w,h)*.0032;
  ctx.save();ctx.globalAlpha=.98;ctx.translate(cx,cy);ctx.scale(unit,unit);
  // soft dimensional portrait stage
  ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=26/scale;ctx.shadowOffsetY=10/scale;
  ctx.fillStyle='rgba(4,28,22,.78)';roundedRect(ctx,-83,-128,166,260,20);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='rgba(210,226,204,.42)';ctx.lineWidth=1.5;ctx.stroke();
  // torso with gently shaded clothing
- ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(-66,118);ctx.quadraticCurveTo(-60,34,-28,25);ctx.lineTo(28,25);ctx.quadraticCurveTo(60,34,66,118);ctx.closePath();ctx.fill();
+ ctx.fillStyle=profile.wardrobeColor||coat;ctx.beginPath();ctx.moveTo(-66,118);ctx.quadraticCurveTo(-60,34,-28,25);ctx.lineTo(28,25);ctx.quadraticCurveTo(60,34,66,118);ctx.closePath();ctx.fill();
  const cloth=ctx.createLinearGradient(-60,30,60,120);cloth.addColorStop(0,'rgba(255,255,255,.16)');cloth.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=cloth;ctx.fill();
  // neck and face
  ctx.fillStyle=skin;ctx.fillRect(-12,7,24,27);ctx.beginPath();ctx.ellipse(0,-35,37,48,0,0,Math.PI*2);ctx.fill();
