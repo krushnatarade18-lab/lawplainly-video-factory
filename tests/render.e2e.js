@@ -9,7 +9,7 @@ try{
  let ready=false;
  for(let i=0;i<60;i++){try{const response=await fetch('http://127.0.0.1:4173');if(response.ok){ready=true;break;}}catch{}await wait(500);}
  if(!ready)throw new Error('Vite preview did not start.');
- browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--no-sandbox']});
+ browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--no-sandbox','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=swiftshader']});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')pageErrors.push(msg.text())});
  await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
