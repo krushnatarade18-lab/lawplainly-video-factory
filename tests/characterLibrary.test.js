@@ -26,7 +26,7 @@ test('character bible stores each recurring role once',()=>{
   {narration:'The consumer receives a refund.'},
   {narration:'The judge reviews the case.'}
  ]);
- assert.deepEqual(bible.map(x=>x.id),['lp-consumer','lp-judge']);
+ assert.deepEqual(bible.map(x=>x.id),['lp-lawplainly-host','lp-consumer','lp-judge']);
 });
 
 test('auto editor attaches a consistent character and labels it illustrative',()=>{
@@ -34,7 +34,9 @@ test('auto editor attaches a consistent character and labels it illustrative',()
   {id:1,narration:'The IRS publishes a new notice.'},
   {id:2,narration:'The agency explains the deadline.'}
  ],'emerald 2.5D documentary');
- assert.equal(scenes[0].character.id,'lp-official');
- assert.equal(scenes[1].character.id,'lp-official');
+ assert.equal(scenes[0].character.id,'lp-lawplainly-host');
+ assert.equal(scenes[1].character.id,'lp-lawplainly-host');
+ assert.equal(scenes[0].characterMode,'signature-host');
+ assert.equal(scenes[1].characterVisible,true);
  assert.match(scenes[0].visualPrompt,/original illustrative character/i);
 });
