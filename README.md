@@ -104,3 +104,8 @@ The local renderer now gives the background grid/atmosphere, editorial graphic l
 ## Manual documentary transitions
 
 The scene inspector now provides rendered transition presets: clean cut, cross dissolve, four directional wipes, slides, zoom-through, flash, fade-through-black, and fade-in/fade-out. Each animated transition has an adjustable 0.15–1.5 second duration (renderer clamps invalid project values to 0.1–1.5 seconds). The default remains a clean cut between scenes, which is usually the most professional choice for factual legal explainers; use more expressive transitions sparingly for chapter changes or major evidence reveals. These are canvas-rendered 2D transitions, not frame-accurate GPU compositing.
+
+
+## Documentary visual composition layouts
+
+Every scene can frame linked image/video footage as full-screen B-roll, split-screen (visual left or right), picture-in-picture, or a document/evidence focus insert. The renderer applies the layout during export, not only in the inspector preview. Auto Edit assigns restrained defaults for source/document, financial-data and timeline scenes; all choices remain manually editable per scene. Insets use a rounded frame, subtle shadow and a small context label. These are 2D canvas compositions; they do not generate new footage, reconstruct depth, or authenticate uploaded evidence. Verify source identity and media rights before publishing.
