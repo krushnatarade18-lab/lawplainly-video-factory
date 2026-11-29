@@ -82,3 +82,8 @@ This is an early local editing alpha, not a full nonlinear editor. The ChatGPT h
 ## Cinematic camera direction controls
 
 Each scene keeps its existing camera-motion preset and now supports manual framing in the storyboard inspector. Start and end zoom values are interpolated with smooth easing; horizontal and vertical framing offsets can reposition the crop; motion intensity can reduce or fully neutralize the move. Values are clamped to safe zoom and pan ranges. The same resolver is used by the export renderer, so these controls affect the rendered file rather than only the preview UI. This is a 2D crop/framing move, not a 3D virtual camera or depth-aware lens simulation.
+
+
+## 2.5D layered parallax
+
+The local renderer now gives the background grid/atmosphere, editorial graphic layer, and presenter character separate low-amplitude motion. Scene controls expose depth intensity, horizontal/vertical/diagonal drift, and speed; Auto Edit assigns a restrained starting depth that remains manually adjustable. This is a layered 2D parallax treatment, not true 3D geometry, depth reconstruction, or independent cutout animation of arbitrary uploaded photos.
