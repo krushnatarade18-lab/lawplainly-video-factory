@@ -16,7 +16,9 @@ export function getCaptionWordIndex(text,progress){
  if(words.length===1)return 0;
  const weights=words.map((word,index)=>{
   const punctuation=(word.match(/[,.!?;:]+$/)||[])[0]||'';
-  const pause=punctuation.includes('.')||punctuation.includes('!')||punctuation.includes('?')?.9:punctuation.includes(',')||punctuation.includes(';')||punctuation.includes(':')?.35:0;
+  const sentenceEnd=punctuation.includes('.')||punctuation.includes('!')||punctuation.includes('?');
+  const phraseEnd=punctuation.includes(',')||punctuation.includes(';')||punctuation.includes(':');
+  const pause=sentenceEnd?0.9:phraseEnd?0.35:0;
   return syllableWeight(word)+pause;
  });
  const total=weights.reduce((sum,weight)=>sum+weight,0);
