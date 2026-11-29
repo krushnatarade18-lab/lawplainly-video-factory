@@ -65,7 +65,7 @@ export function buildVoiceTimeline(messages,scenes,gapSeconds=.16){
  let timelineCursor=0;
  const updated=(scenes||[]).map((scene,index)=>{
   const sourceIn=index===0?0:Math.max(0,Math.min(totalDuration,starts[index]));
-  const sourceOut=index===scenes.length-1?totalDuration:Math.max(sourceIn+.25,Math.min(totalDuration,starts[index+1]));
+  const minimumEnd=Math.min(totalDuration,sourceIn+.25);const sourceOut=index===scenes.length-1?totalDuration:Math.max(minimumEnd,Math.min(totalDuration,starts[index+1]));
   const duration=Math.max(.25,sourceOut-sourceIn);
   const visemeTrack=visemes.filter(item=>item.start+item.duration>=sourceIn&&item.start<=sourceOut).map(item=>({...item,start:Math.max(0,item.start-sourceIn)}));
   const next={...scene,start:timelineCursor,duration,audioSourceIn:sourceIn,audioSourceOut:sourceOut,visemeTrack};
