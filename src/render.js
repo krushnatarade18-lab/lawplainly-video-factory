@@ -114,6 +114,7 @@ function drawCharacterIllustration(ctx,profile,t,w,h,scale=1,parallax={}){
  // soft dimensional portrait stage
  ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=26/scale;ctx.shadowOffsetY=10/scale;
  ctx.fillStyle='rgba(4,28,22,.78)';roundedRect(ctx,-83,-128,166,260,20);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='rgba(210,226,204,.42)';ctx.lineWidth=1.5;ctx.stroke();
+ if(profile.role==='host'){const halo=ctx.createRadialGradient(0,-40,8,0,-40,92);halo.addColorStop(0,'rgba(219,180,103,.22)');halo.addColorStop(1,'rgba(219,180,103,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,-40,92,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(225,190,119,.34)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-40,57,Math.PI*1.12,Math.PI*1.88);ctx.stroke();}
  // torso with gently shaded clothing
  ctx.fillStyle=profile.wardrobeColor||coat;ctx.beginPath();ctx.moveTo(-66,118);ctx.quadraticCurveTo(-60,34,-28,25);ctx.lineTo(28,25);ctx.quadraticCurveTo(60,34,66,118);ctx.closePath();ctx.fill();
  const cloth=ctx.createLinearGradient(-60,30,60,120);cloth.addColorStop(0,'rgba(255,255,255,.16)');cloth.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=cloth;ctx.fill();
@@ -136,6 +137,7 @@ function drawCharacterIllustration(ctx,profile,t,w,h,scale=1,parallax={}){
  ctx.fillStyle=profile.hairTone||'#29231f';ctx.beginPath();ctx.ellipse(0,-67,38,20,0,Math.PI,Math.PI*2);ctx.lineTo(37,-42);ctx.quadraticCurveTo(23,-55,12,-57);ctx.quadraticCurveTo(-8,-49,-36,-39);ctx.closePath();ctx.fill();
  const blink=motion.blink;
  ctx.fillStyle='rgba(30,27,24,.82)';ctx.beginPath();if(blink){ctx.fillRect(-17,-34,8,2);ctx.fillRect(9,-34,8,2)}else{ctx.ellipse(-13,-34,3,2.5,0,0,Math.PI*2);ctx.ellipse(13,-34,3,2.5,0,0,Math.PI*2)}ctx.fill();
+ if(profile.role==='host'){ctx.strokeStyle='#d7bd83';ctx.lineWidth=2;roundedRect(ctx,-25,-43,22,17,5);ctx.stroke();roundedRect(ctx,3,-43,22,17,5);ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-35);ctx.lineTo(3,-35);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-20,-40);ctx.lineTo(-12,-40);ctx.moveTo(8,-40);ctx.lineTo(16,-40);ctx.stroke();ctx.fillStyle='rgba(90,59,45,.28)';ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(-2,-18);ctx.lineTo(3,-18);ctx.fill();}
  // Expression presets adjust brows and mouth without changing character identity.
  const browY=motion.expression==='concerned'?-45:motion.expression==='confident'?-40:-43;
  ctx.strokeStyle='#3a2b25';ctx.lineWidth=3;ctx.beginPath();
