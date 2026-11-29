@@ -336,7 +336,7 @@ function drawProcessFlow(ctx,scene,progress,w,h,scale=1){
   ctx.beginPath();ctx.arc(bx+boxW*.5,by+30*scale,13*scale,0,Math.PI*2);ctx.fillStyle=active?'#e0b46c':done?'#7fbd98':'#8391a2';ctx.fill();
   ctx.font='700 '+(12*scale)+'px Arial';ctx.fillStyle='#101923';ctx.textAlign='center';ctx.fillText(String(i+1),bx+boxW*.5,by+30*scale);
   ctx.fillStyle='#f5f7fb';ctx.font='600 '+(Math.min(15,Math.max(10,boxW/15))*scale)+'px Arial';
-  const words=step.split(/\\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>boxW-14*scale&&line){lines.push(line);line=word}else line=next;}if(line)lines.push(line);
+  const words=step.split(/\s+/),lines=[];let line='';for(const word of words){const next=(line+' '+word).trim();if(ctx.measureText(next).width>boxW-14*scale&&line){lines.push(line);line=word}else line=next;}if(line)lines.push(line);
   lines.slice(0,3).forEach((ln,j)=>ctx.fillText(ln,bx+boxW*.5,by+boxH*.62+j*17*scale));
   ctx.textAlign='left';
  });
