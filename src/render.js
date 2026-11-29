@@ -101,8 +101,10 @@ export function resolveCharacterMotionState(profile={},time=0){
  const intensity=Math.max(0,Math.min(1,Number.isFinite(Number(profile.motionIntensity))?Number(profile.motionIntensity):.65));
  const phase=(Math.sin(t*2.15)+1)/2;
  const blink=Math.abs(Math.sin(t*3.7+0.4))>.985;
- const speaking=profile.speaking===false?false:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
- return {gesture,expression,phase,blink,speaking,intensity,breath:Math.sin(t*2.4)*1.4*intensity||0,headTilt:Math.sin(t*1.15)*.012*intensity||0,shoulderSway:Math.sin(t*1.8)*2.2*intensity||0};
+ const measured=Number.isFinite(Number(profile.speakingLevel))?clamp(Number(profile.speakingLevel),0,1):null;
+ const speaking=profile.speaking===false?false:measured!==null?measured>.012:Math.sin(t*8.5)+Math.sin(t*17.3)>.25;
+ const mouthOpen=profile.speaking===false?0:measured!==null?clamp((measured-.006)*34,0,1):speaking?(.35+Math.abs(Math.sin(t*8))*.65):0;
+ return {gesture,expression,phase,blink,speaking,mouthOpen,intensity,breath:Math.sin(t*2.4)*1.4*intensity||0,headTilt:Math.sin(t*1.15)*.012*intensity||0,shoulderSway:Math.sin(t*1.8)*2.2*intensity||0};
 }
 
 function drawCharacterIllustration(ctx,profile,t,w,h,scale=1,parallax={}){
