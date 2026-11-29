@@ -1,3 +1,4 @@
+import { getProductionKit } from './productionLibrary.js';
 import { getCharacterProfile } from './characterLibrary.js';
 const MOTIONS=['slow-push-in','pan-left','slow-pull-out','pan-right','drift-up','drift-down'];
 const TRANSITIONS=['Fade in','Wipe left','Slide left','Cross dissolve','Zoom through','Wipe up','Flash','Wipe right'];
@@ -29,7 +30,8 @@ function shortCaption(text){
  const chosen=important.slice(0,5);
  return chosen.length?chosen.join(' · '):words.slice(0,8).join(' ');
 }
-export function applyLocalAutoEdit(scenes=[],style=''){
+export function applyLocalAutoEdit(scenes=[],style='',kitId='legal'){
+ const kit=getProductionKit(kitId);
  const styleText=clean(style).toLowerCase();
  const documentary=/documentary|legaleagle|legal eagle|cinematic|professional/.test(styleText);
  const referenceLook=/emerald|forest.green|2\.5d|reference.inspired|green grid/.test(styleText);
@@ -41,12 +43,14 @@ export function applyLocalAutoEdit(scenes=[],style=''){
   const motion=MOTIONS[index%MOTIONS.length];
   const isSource=rule.visual.includes('DOCUMENT')||rule.visual.includes('SOURCE');
   const overlayText=rule.overlay==='stat-card'?terms.slice(0,3).join(' '):rule.overlay==='key-quote'?narration.slice(0,88):'';
-  const direction=rule.direction+(documentary?' Keep cuts clean and decisive, with a subtle continuous camera move and restrained navy/graphite visual treatment.':'');
+  const direction=rule.direction+' '+kit.styleGuide+(documentary?' Keep cuts clean and decisive, with a subtle continuous camera move and restrained navy/graphite visual treatment.':'');
   return {
    ...scene,
    visual:rule.visual,
    character,
    characterAssetKey:character?.identityKey||null,
+   productionKit:kit.id,
+   productionKitName:kit.name,
    visualTreatment:referenceLook?'emerald-2.5d':'navy-editorial',
    direction:referenceLook?direction+' Use a deep emerald technical-grid stage, layered paper/photo cutouts, dimensional drop shadows, gentle 2.5D parallax and kinetic type with restrained warm-yellow keyword highlights. Keep all factual documents authentic; label any designed prop as illustrative.':direction,
    motion,
@@ -69,8 +73,8 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    asset:rule.asset,
    visualPrompt:rule.direction+(character?' Include the recurring '+character.label+' character, wearing '+character.wardrobe+', in a '+character.setting+'. Keep this exact character design consistent across every scene with character key '+character.identityKey+'. Original illustrative character, not an actual human likeness.':''),
    suggestedKeywords:terms,
-   editEngine:referenceLook?'local-director-emerald-2.5d-v1':'local-director-v1',
-   editReason:'Matched narration to '+rule.visual.toLowerCase()+' using the built-in local editorial rules.',
+   editEngine:referenceLook?'local-director-emerald-2.5d-v1':'local-director-v2',
+   editReason:'Matched narration to '+rule.visual.toLowerCase()+' using the '+kit.name+' production kit and local editorial rules.',
    sourceNotes:clean(scene.sourceNotes)||'SOURCE CHECK REQUIRED: add the official source URL and verify the exact claim. The local editor does not invent or fetch sources.',
    status:scene.status||'needs-review'
   };
