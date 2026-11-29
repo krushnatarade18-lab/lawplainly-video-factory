@@ -66,7 +66,7 @@ export function applyLocalAutoEdit(scenes=[],style=''){
    fadeIn:index===0?.7:.18,
    fadeOut:index===scenes.length-1?.8:.18,
    asset:rule.asset,
-   visualPrompt:rule.direction+(character?' Include the recurring '+character.label+' character, wearing '+character.wardrobe+', in a '+character.setting+'. Keep this exact character design consistent across every scene with character key '+character.identityKey+'. Original illustrative character, not a real person's likeness.':''),
+   visualPrompt:rule.direction+(character?' Include the recurring '+character.label+' character, wearing '+character.wardrobe+', in a '+character.setting+'. Keep this exact character design consistent across every scene with character key '+character.identityKey+'. Original illustrative character, not an actual person's likeness.':''),
    suggestedKeywords:terms,
    editEngine:referenceLook?'local-director-emerald-2.5d-v1':'local-director-v1',
    editReason:'Matched narration to '+rule.visual.toLowerCase()+' using the built-in local editorial rules.',
