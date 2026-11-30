@@ -89,3 +89,9 @@
 
 /* Signature LawPlainly presenter */
 .host-character-card{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;border:1px solid rgba(220,174,101,.34);border-radius:9px;background:linear-gradient(115deg,#17253a,#101722)}.host-avatar{width:48px;height:48px;flex:0 0 48px;border:1px solid #9a7847;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#425a75,#14243a 72%);color:#f0c875;font:700 14px 'DM Mono';box-shadow:0 0 20px #d9ad6520}.host-character-card b{display:block;color:#f1d18d;font:10px 'DM Mono';letter-spacing:.8px}.host-character-card small{display:block;margin-top:4px;color:#9cabc0;font-size:9px;line-height:1.4}.character-controls{border-color:rgba(220,174,101,.28)}
+
+/* Editing style preset selector */
+.style-preset-select{display:block;width:100%;min-width:0;margin:0 0 10px;padding:10px 11px;border:1px solid #6b5736;border-radius:7px;background:linear-gradient(110deg,#1a2634,#111a26);color:#f0c982;font:600 11px 'DM Sans',sans-serif;outline:none;cursor:pointer}
+.style-preset-select:focus{border-color:#e4b15d;box-shadow:0 0 0 2px #e4b15d22}
+.style-preset-select option{background:#101722;color:#e8edf6}
+.input-panel .style-preset-select+textarea{height:126px}
