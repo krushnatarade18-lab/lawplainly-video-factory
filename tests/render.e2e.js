@@ -14,6 +14,16 @@ try{
  const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',msg=>{if(msg.type()==='error')pageErrors.push(msg.text())});
  await page.goto('http://127.0.0.1:4173/?e2e=1',{waitUntil:'networkidle'});
  try{await page.waitForFunction(()=>{const b=document.querySelector('.render-range .qa-button');return b&&!b.disabled;},null,{timeout:300000});}catch(error){const notice=await page.locator('.notice').innerText().catch(()=>'(no notice)');throw new Error(error.message+' | app notice: '+notice+' | browser errors: '+pageErrors.join(' | '));}
+ // Verify all 15 editing presets are present and selecting one updates the editable direction.
+ const stylePicker=page.locator('select.style-preset-select');
+ const presetValues=await stylePicker.locator('option').evaluateAll(options=>options.map(o=>o.value).filter(Boolean));
+ if(presetValues.length!==15)throw new Error('Expected 15 editing style presets, found '+presetValues.length+'.');
+ await stylePicker.selectOption('vox');
+ const voxPrompt=await page.locator('.input-panel').nth(1).locator('textarea').inputValue();
+ if(!voxPrompt.includes('explanatory-journalism'))throw new Error('Selecting Vox preset did not update the editing direction.');
+ await stylePicker.selectOption('kurzgesagt');
+ const animationPrompt=await page.locator('.input-panel').nth(1).locator('textarea').inputValue();
+ if(!animationPrompt.includes('2D explainer-animation'))throw new Error('Selecting Kurzgesagt preset did not update the editing direction.');
  const readyNotice=await page.locator('.notice').innerText();
  if(!readyNotice.includes('QA audio fixture ready'))throw new Error('Deterministic QA audio fixture did not initialize: '+readyNotice);
  const durationLabel=await page.locator('.render-range > span').innerText();
